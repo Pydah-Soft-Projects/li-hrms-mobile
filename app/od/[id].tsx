@@ -148,24 +148,9 @@ function nodeName(v: unknown): string {
     return '—';
 }
 
-const resolveEvidenceUrl = (url: string | null | undefined): string => {
-    if (!url) return '';
-    if (url === 'Image will be visible to the higher hierarchy') return '';
-    
-    // If it's a relative URL, prepend the API origin
-    if (url.startsWith('/')) {
-        const hostOrigin = API_BASE_URL.replace(/\/api\/?$/, ''); // e.g. "https://hrmsu1.sleipl.com"
-        return `${hostOrigin}${url}`;
-    }
-    
-    // If it contains localhost:5000 or localhost, replace it with the active API origin
-    if (url.includes('localhost:') || url.includes('127.0.0.1:')) {
-        const hostOrigin = API_BASE_URL.replace(/\/api\/?$/, '');
-        return url.replace(/^https?:\/\/[^\/]+/, hostOrigin);
-    }
-    
-    return url;
-};
+import { resolveMediaUrl } from '../../src/utils/resolveMediaUrl';
+
+const resolveEvidenceUrl = resolveMediaUrl;
 
 function formatHoursMins(minutes: number | null | undefined): string {
     if (minutes == null || isNaN(minutes) || minutes <= 0) return '—';

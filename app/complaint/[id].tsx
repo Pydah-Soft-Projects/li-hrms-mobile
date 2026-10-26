@@ -19,6 +19,7 @@ import { useAuthStore } from '../../src/store/useAuthStore';
 import { EmployeeMetaCard } from '../../src/components/EmployeeMetaCard';
 import { ApprovalTimeline } from '../../src/components/ApprovalTimeline';
 import { ActionCommentsModal } from '../../src/components/ActionCommentsModal';
+import { resolveMediaUrl } from '../../src/utils/resolveMediaUrl';
 
 type Complaint = {
     _id: string;
@@ -264,6 +265,7 @@ export default function ComplaintDetailScreen() {
         : '—';
 
     const badges = statusBadgeStyles(complaint.status);
+    const resolvedImageUrl = resolveMediaUrl(complaint.imageUrl);
 
     return (
         <View className="flex-1 bg-white">
@@ -325,7 +327,7 @@ export default function ComplaintDetailScreen() {
                         </Text>
 
                         {/* Clickable Image Evidence preview if exists */}
-                        {complaint.imageUrl && (
+                        {resolvedImageUrl ? (
                             <View className="mt-5 pt-5 border-t border-neutral-50">
                                 <Text className="text-neutral-400 text-[10px] font-black uppercase tracking-widest mb-3">Attached Evidence</Text>
                                 <TouchableOpacity
@@ -334,7 +336,7 @@ export default function ComplaintDetailScreen() {
                                     className="relative rounded-2xl border border-neutral-100 overflow-hidden"
                                 >
                                     <Image
-                                        source={{ uri: complaint.imageUrl }}
+                                        source={{ uri: resolvedImageUrl }}
                                         className="h-44 w-full"
                                         resizeMode="cover"
                                     />
@@ -344,7 +346,7 @@ export default function ComplaintDetailScreen() {
                                     </View>
                                 </TouchableOpacity>
                             </View>
-                        )}
+                        ) : null}
                     </View>
 
                     {/* Approval timeline */}
@@ -480,13 +482,13 @@ export default function ComplaintDetailScreen() {
                         >
                             <X size={24} color="#FFFFFF" strokeWidth={2.5} />
                         </TouchableOpacity>
-                        {complaint.imageUrl && (
+                        {resolvedImageUrl ? (
                             <Image
-                                source={{ uri: complaint.imageUrl }}
+                                source={{ uri: resolvedImageUrl }}
                                 className="h-[80%] w-full"
                                 resizeMode="contain"
                             />
-                        )}
+                        ) : null}
                     </View>
                 </Modal>
 
