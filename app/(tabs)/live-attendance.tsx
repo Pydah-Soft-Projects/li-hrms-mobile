@@ -91,12 +91,12 @@ export default function LiveAttendanceScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 <ScrollView
-                    className="flex-1 px-6 pt-6"
+                    className="flex-1 px-4 pt-3"
                     showsVerticalScrollIndicator={false}
-                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} tintColor="#10B981" />}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} tintColor="#0DB8A0" />}
                 >
                     <View className="mb-5 flex-row items-start justify-between">
                         <View className="min-w-0 flex-1 pr-3">
@@ -104,7 +104,7 @@ export default function LiveAttendanceScreen() {
                                 <View className="mr-2 h-1 w-8 rounded-full bg-primary" />
                                 <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Super Admin</Text>
                             </View>
-                            <Text className="text-3xl font-black tracking-tight text-neutral-900">
+                            <Text className="text-2xl font-black tracking-tight text-neutral-900">
                                 Live Attendance<Text className="text-primary">.</Text>Pulse
                             </Text>
                             <Text className="mt-1 text-sm font-medium text-neutral-500">Real-time workforce monitoring</Text>
@@ -113,7 +113,7 @@ export default function LiveAttendanceScreen() {
                             onPress={() => setFiltersOpen((v) => !v)}
                             className={`h-12 w-12 items-center justify-center rounded-2xl border-2 ${filtersOpen ? 'border-emerald-300 bg-emerald-50' : 'border-neutral-100 bg-white'}`}
                         >
-                            <Funnel size={16} color={filtersOpen ? '#047857' : '#475569'} />
+                            <Funnel size={16} color={filtersOpen ? '#0A2144' : '#475569'} />
                         </TouchableOpacity>
                     </View>
 
@@ -191,7 +191,7 @@ export default function LiveAttendanceScreen() {
                             <View className="mb-4 flex-row flex-wrap justify-between">
                                 {[
                                     { label: 'Total workforce', value: report.summary.totalActiveEmployees, icon: Users, color: '#334155' },
-                                    { label: 'Active now', value: report.summary.currentlyWorking, icon: Clock3, color: '#059669' },
+                                    { label: 'Active now', value: report.summary.currentlyWorking, icon: Clock3, color: '#099480' },
                                     { label: 'Completed', value: report.summary.completedShift, icon: CheckCircle2, color: '#7C3AED' },
                                     { label: 'Present', value: report.summary.totalPresent, icon: Activity, color: '#2563EB' },
                                 ].map((m) => (

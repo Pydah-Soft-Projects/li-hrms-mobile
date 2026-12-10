@@ -401,78 +401,77 @@ export default function ApplyLeaveScreen() {
 
     return (
         <ApplyWriteGate allowed={canApplyLeaves(user)} moduleLabel="apply leave">
-        <View className="flex-1 bg-white">
+        <View className="flex-1 bg-[#F8FAFC]">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
-                <View className="flex-row items-center px-6 pt-2 pb-4">
+                <View className="flex-row items-center px-4 pt-2 pb-3">
                     <TouchableOpacity
                         onPress={() => router.back()}
-                        className="w-12 h-12 rounded-2xl bg-white border-2 border-neutral-100 items-center justify-center mr-3"
+                        className="w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center mr-3"
                     >
-                        <ChevronLeft size={24} color="#0F172A" strokeWidth={2.5} />
+                        <ChevronLeft size={20} color="#0A2144" strokeWidth={2.5} />
                     </TouchableOpacity>
                     <View className="flex-1">
-                        <Text className="text-neutral-400 text-[10px] font-black uppercase tracking-widest">New request</Text>
-                        <Text className="text-neutral-900 text-xl font-black">Apply leave</Text>
+                        <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest">New request</Text>
+                        <Text className="text-[#0A2144] text-xl font-black">Apply leave</Text>
                     </View>
                 </View>
 
                 {loading ? (
                     <View className="flex-1 items-center justify-center">
-                        <ActivityIndicator size="large" color="#10B981" />
+                        <ActivityIndicator size="large" color="#1D63ED" />
                     </View>
                 ) : (
-                    <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">
-                        <Text className="text-neutral-500 text-[10px] font-black uppercase tracking-widest mb-2">Leave type</Text>
+                    <ScrollView className="flex-1 px-4" keyboardShouldPersistTaps="handled">
+                        <Text className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-1.5">Leave type</Text>
                         <TouchableOpacity
                             onPress={() => setTypeModal(true)}
-                            className="bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3.5 mb-4"
+                            className="bg-white rounded-xl border border-slate-200 px-3.5 py-3 mb-3"
                         >
-                            <Text className="text-neutral-900 font-bold">{selectedTypeLabel}</Text>
+                            <Text className="text-[#0A2144] font-bold">{selectedTypeLabel}</Text>
                         </TouchableOpacity>
 
                         {isCapTrackedLeave && clBalanceLoading && (
-                            <View className="bg-white rounded-2xl border-2 border-neutral-100 p-4 mb-4 items-center justify-center min-h-[100px]">
-                                <ActivityIndicator size="small" color="#10B981" />
-                                <Text className="text-neutral-400 text-xs font-bold mt-2">Checking balance & caps...</Text>
+                            <View className="bg-white rounded-2xl border border-slate-100 p-3.5 mb-3 items-center justify-center min-h-[84px]">
+                                <ActivityIndicator size="small" color="#1D63ED" />
+                                <Text className="text-slate-400 text-xs font-bold mt-2">Checking balance &amp; caps...</Text>
                             </View>
                         )}
 
                         {isCapTrackedLeave && !clBalanceLoading && clBalanceForMonth !== null && (
-                            <View className="bg-white rounded-2xl border-2 border-emerald-100 p-4 mb-4">
-                                <View className="flex-row items-center justify-between mb-3">
+                            <View className="bg-white rounded-2xl border border-blue-100 p-3.5 mb-3 shadow-sm">
+                                <View className="flex-row items-center justify-between mb-2">
                                     <View>
-                                        <Text className="text-neutral-400 text-[9px] font-black uppercase tracking-wider">Can still apply (this period)</Text>
-                                        <View className="flex-row items-baseline mt-1">
-                                            <Text className={`text-3xl font-black ${clBalanceForMonth <= 0 ? 'text-red-500' : 'text-emerald-600'}`}>
+                                        <Text className="text-slate-400 text-[9px] font-black uppercase tracking-wider">Can still apply (this period)</Text>
+                                        <View className="flex-row items-baseline mt-0.5">
+                                            <Text className={`text-2xl font-black ${clBalanceForMonth <= 0 ? 'text-red-500' : 'text-[#1D63ED]'}`}>
                                                 {clBalanceForMonth}
                                             </Text>
-                                            <Text className="text-neutral-500 text-xs font-bold ml-1">days</Text>
+                                            <Text className="text-slate-500 text-xs font-bold ml-1">days</Text>
                                         </View>
                                     </View>
-                                    <View className={`rounded-full px-3 py-1 ${clBalanceForMonth <= 0 ? 'bg-red-50' : 'bg-emerald-50'}`}>
-                                        <Text className={`text-[10px] font-black uppercase tracking-wide ${clBalanceForMonth <= 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+                                    <View className={`rounded-full px-3 py-1 ${clBalanceForMonth <= 0 ? 'bg-red-50' : 'bg-[#EFF6FF]'}`}>
+                                        <Text className={`text-[10px] font-black uppercase tracking-wide ${clBalanceForMonth <= 0 ? 'text-red-600' : 'text-[#1D63ED]'}`}>
                                             {clBalanceForMonth <= 0 ? 'Cap Used' : 'Room Left'}
                                         </Text>
                                     </View>
                                 </View>
 
-                                <View className="h-[1px] bg-neutral-100 my-2" />
+                                <View className="h-[1px] bg-slate-100 my-2" />
 
                                 <View className="flex-row justify-between flex-wrap gap-2">
-                                    <View className="flex-1 min-w-[45%] bg-neutral-50 rounded-xl p-2.5">
-                                        <Text className="text-neutral-400 text-[8px] font-black uppercase tracking-wider">FY Balance</Text>
-                                        <Text className="text-neutral-800 text-sm font-bold mt-1">{clAnnualBalance ?? '—'} days</Text>
+                                    <View className="flex-1 min-w-[45%] bg-slate-50 rounded-xl p-2.5">
+                                        <Text className="text-slate-400 text-[8px] font-black uppercase tracking-wider">FY Balance</Text>
+                                        <Text className="text-[#0A2144] text-sm font-bold mt-0.5">{clAnnualBalance ?? '—'} days</Text>
                                     </View>
-                                    <View className="flex-1 min-w-[45%] bg-neutral-50 rounded-xl p-2.5">
-                                        <Text className="text-neutral-400 text-[8px] font-black uppercase tracking-wider">Monthly Pool</Text>
-                                        <Text className="text-neutral-800 text-sm font-bold mt-1">{pooledLimit ?? '—'} days</Text>
+                                    <View className="flex-1 min-w-[45%] bg-slate-50 rounded-xl p-2.5">
+                                        <Text className="text-slate-400 text-[8px] font-black uppercase tracking-wider">Monthly Pool</Text>
+                                        <Text className="text-[#0A2144] text-sm font-bold mt-0.5">{pooledLimit ?? '—'} days</Text>
                                     </View>
                                 </View>
 
                                 {pendingDaysInCycle !== null && pendingDaysInCycle > 0 && (
-                                    <View className="mt-3 bg-amber-50 rounded-xl p-2.5 flex-row items-center border border-amber-100">
+                                    <View className="mt-2.5 bg-amber-50 rounded-xl p-2.5 flex-row items-center border border-amber-100">
                                         <Text className="text-amber-800 text-[10px] font-bold">
                                             ⚠️ {pendingDaysInCycle} days already pending in this period
                                         </Text>
@@ -484,29 +483,31 @@ export default function ApplyLeaveScreen() {
                         <DateField label="From date" value={fromDate} onChange={setFromDate} minimumDate={policyMin} maximumDate={policyMax} />
                         <DateField label="To date" value={toDate} onChange={setToDate} minimumDate={policyMin} maximumDate={policyMax} />
 
-                        <View className="flex-row items-center justify-between bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3 mb-4">
-                            <Text className="text-neutral-900 font-bold">Half day</Text>
-                            <Switch value={isHalfDay} onValueChange={setIsHalfDay} trackColor={{ true: '#A7F3D0' }} thumbColor={isHalfDay ? '#10B981' : '#f4f4f5'} />
+                        <View className="flex-row items-center justify-between bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 mb-3">
+                            <Text className="text-[#0A2144] font-bold">Half day</Text>
+                            <Switch value={isHalfDay} onValueChange={setIsHalfDay} trackColor={{ true: '#BFDBFE' }} thumbColor={isHalfDay ? '#1D63ED' : '#f4f4f5'} />
                         </View>
 
                         {isHalfDay && (
-                            <View className="flex-row gap-3 mb-4">
+                            <View className="flex-row gap-2.5 mb-3">
                                 {(['first_half', 'second_half'] as const).map((h) => (
                                     <TouchableOpacity
                                         key={h}
                                         onPress={() => setHalfDayType(h)}
-                                        className={`flex-1 py-3 rounded-2xl border-2 items-center ${halfDayType === h ? 'border-primary bg-emerald-50' : 'border-neutral-100 bg-white'}`}
+                                        className={`flex-1 py-2.5 rounded-xl border items-center ${halfDayType === h ? 'border-[#1D63ED] bg-[#EFF6FF]' : 'border-slate-200 bg-white'}`}
                                     >
-                                        <Text className="font-bold text-neutral-800">{h === 'first_half' ? 'First half' : 'Second half'}</Text>
+                                        <Text className={`font-bold text-xs ${halfDayType === h ? 'text-[#0A2144]' : 'text-slate-600'}`}>
+                                            {h === 'first_half' ? 'First half' : 'Second half'}
+                                        </Text>
                                     </TouchableOpacity>
                                 ))}
                             </View>
                         )}
 
                         {checkingApprovedRecords && (
-                            <View className="bg-neutral-50 rounded-2xl p-4 mb-4 flex-row items-center justify-center">
-                                <ActivityIndicator size="small" color="#10B981" />
-                                <Text className="text-neutral-400 text-xs font-bold ml-2">Checking date conflicts...</Text>
+                            <View className="bg-slate-50 rounded-xl p-3 mb-3 flex-row items-center justify-center">
+                                <ActivityIndicator size="small" color="#1D63ED" />
+                                <Text className="text-slate-400 text-xs font-bold ml-2">Checking date conflicts...</Text>
                             </View>
                         )}
 
@@ -553,53 +554,53 @@ export default function ApplyLeaveScreen() {
                         )}
 
                         {requestedDays > 0 && (
-                            <View className="bg-emerald-50 border-2 border-emerald-100 rounded-2xl px-4 py-3.5 mb-4 flex-row justify-between items-center">
-                                <Text className="text-emerald-800 font-bold text-xs">Total Duration</Text>
-                                <Text className="text-emerald-900 font-black text-sm">{requestedDays} Day{requestedDays === 1 ? '' : 's'}</Text>
+                            <View className="bg-[#EFF6FF] border border-blue-100 rounded-xl px-3.5 py-2.5 mb-3 flex-row justify-between items-center">
+                                <Text className="text-[#0A2144] font-bold text-xs">Total Duration</Text>
+                                <Text className="text-[#1D63ED] font-black text-sm">{requestedDays} Day{requestedDays === 1 ? '' : 's'}</Text>
                             </View>
                         )}
 
-                        <Text className="text-neutral-500 text-[10px] font-black uppercase tracking-widest mb-2">Purpose *</Text>
+                        <Text className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-1.5">Purpose *</Text>
                         <TextInput
                             value={purpose}
                             onChangeText={setPurpose}
                             placeholder="Reason for leave"
                             multiline
-                            className="bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3 min-h-[100px] text-neutral-900 font-medium mb-4"
+                            className="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 min-h-[84px] text-[#0A2144] font-medium mb-3"
                             placeholderTextColor="#94A3B8"
                             textAlignVertical="top"
                         />
 
-                        <Text className="text-neutral-500 text-[10px] font-black uppercase tracking-widest mb-2">Contact number</Text>
+                        <Text className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-1.5">Contact number</Text>
                         <TextInput
                             value={contactNumber}
                             onChangeText={setContactNumber}
                             keyboardType="phone-pad"
-                            className="bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3 text-neutral-900 font-medium mb-4"
+                            className="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 text-[#0A2144] font-medium mb-3"
                             placeholderTextColor="#94A3B8"
                         />
 
-                        <Text className="text-neutral-500 text-[10px] font-black uppercase tracking-widest mb-2">Remarks</Text>
+                        <Text className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-1.5">Remarks</Text>
                         <TextInput
                             value={remarks}
                             onChangeText={setRemarks}
                             placeholder="Optional"
-                            className="bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3 text-neutral-900 font-medium mb-8"
+                            className="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 text-[#0A2144] font-medium mb-4"
                             placeholderTextColor="#94A3B8"
                         />
 
                         <TouchableOpacity
                             onPress={onSubmit}
                             disabled={submitting || !!validationError}
-                            className={`mb-12 py-4 rounded-2xl items-center ${
-                                submitting ? 'bg-emerald-300' :
-                                validationError ? 'bg-neutral-200' : 'bg-primary'
+                            className={`mb-10 py-3.5 rounded-full items-center ${
+                                submitting ? 'bg-[#0A2144]/70' :
+                                validationError ? 'bg-slate-200' : 'bg-[#0A2144]'
                             }`}
                         >
                             {submitting ? (
                                 <ActivityIndicator color="white" />
                             ) : (
-                                <Text className={`font-black uppercase tracking-widest ${validationError ? 'text-neutral-400' : 'text-white'}`}>Submit</Text>
+                                <Text className={`font-black uppercase tracking-widest ${validationError ? 'text-slate-400' : 'text-white'}`}>Submit</Text>
                             )}
                         </TouchableOpacity>
                     </ScrollView>

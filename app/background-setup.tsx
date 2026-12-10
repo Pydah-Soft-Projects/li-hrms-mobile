@@ -80,7 +80,7 @@ export default function BackgroundSetupScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 <View className="flex-row items-center px-6 pt-2 pb-4">
                     <TouchableOpacity
@@ -103,7 +103,7 @@ export default function BackgroundSetupScreen() {
                         </Text>
                         {allReady ? (
                             <View className="mt-3 flex-row items-center">
-                                <CheckCircle2 size={18} color="#059669" strokeWidth={2.5} />
+                                <CheckCircle2 size={18} color="#099480" strokeWidth={2.5} />
                                 <Text className="ml-2 text-sm font-black text-emerald-800">Required permissions are enabled</Text>
                             </View>
                         ) : (
@@ -115,7 +115,7 @@ export default function BackgroundSetupScreen() {
 
                     {loading && steps.length === 0 ? (
                         <View className="items-center py-16">
-                            <ActivityIndicator size="large" color="#10B981" />
+                            <ActivityIndicator size="large" color="#0DB8A0" />
                         </View>
                     ) : (
                         steps.map((step) => {
@@ -134,13 +134,13 @@ export default function BackgroundSetupScreen() {
                                         <View
                                             className={`h-11 w-11 items-center justify-center rounded-2xl ${done && !isBattery ? 'bg-emerald-100' : 'bg-neutral-50'}`}
                                         >
-                                            <Icon size={20} color={done && !isBattery ? '#059669' : '#64748B'} strokeWidth={2.5} />
+                                            <Icon size={20} color={done && !isBattery ? '#099480' : '#64748B'} strokeWidth={2.5} />
                                         </View>
                                         <View className="ml-4 flex-1">
                                             <View className="flex-row items-center">
                                                 <Text className="flex-1 text-base font-black text-neutral-900">{step.title}</Text>
                                                 {done && !isBattery ? (
-                                                    <CheckCircle2 size={20} color="#10B981" strokeWidth={2.5} />
+                                                    <CheckCircle2 size={20} color="#0DB8A0" strokeWidth={2.5} />
                                                 ) : (
                                                     <Circle size={18} color="#CBD5E1" strokeWidth={2.5} />
                                                 )}

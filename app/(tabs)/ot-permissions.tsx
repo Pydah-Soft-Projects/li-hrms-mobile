@@ -339,7 +339,7 @@ export default function OtPermissionsScreen() {
                         onPress={() => openQr(qrCode, qrCode.startsWith('OUT:') ? 'Gate out' : 'Gate in')}
                         className="mb-2 flex-row items-center justify-center rounded-2xl border-2 border-emerald-200 bg-emerald-50 py-3"
                     >
-                        <QrCode size={20} color="#047857" />
+                        <QrCode size={20} color="#0A2144" />
                         <Text className="ml-2 font-black text-emerald-800">Show active gate QR</Text>
                     </TouchableOpacity>
                 ) : null}
@@ -399,7 +399,7 @@ export default function OtPermissionsScreen() {
 
     if (!canView) {
         return (
-            <View className="flex-1 items-center justify-center bg-white px-8">
+            <View className="flex-1 items-center justify-center bg-white px-4">
                 <StatusBar style="dark" />
                 <ShieldCheck size={40} color="#CBD5E1" />
                 <Text className="mt-4 text-center text-base font-black text-neutral-800">OT & permissions</Text>
@@ -418,7 +418,7 @@ export default function OtPermissionsScreen() {
                 mainTab === key ? 'border-emerald-500 bg-emerald-50' : 'border-neutral-100 bg-white'
             }`}
         >
-            <Icon size={16} color={mainTab === key ? '#047857' : '#94A3B8'} />
+            <Icon size={16} color={mainTab === key ? '#0A2144' : '#94A3B8'} />
             <Text
                 className={`ml-1 text-center text-[9px] font-black uppercase tracking-tight ${
                     mainTab === key ? 'text-emerald-900' : 'text-neutral-500'
@@ -437,9 +437,9 @@ export default function OtPermissionsScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
-                <View className="px-6 pb-3 pt-4">
+                <View className="px-4 pb-3 pt-4">
                     <Text className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Workspace</Text>
                     <Text className="text-2xl font-black text-neutral-900">OT & permissions</Text>
                     <View className="mt-4 flex-row">
@@ -453,7 +453,7 @@ export default function OtPermissionsScreen() {
                                 onPress={() => router.push('/apply-ot')}
                                 className="flex-1 flex-row items-center justify-center rounded-2xl border-2 border-emerald-200 bg-white py-3"
                             >
-                                <Plus size={18} color="#059669" />
+                                <Plus size={18} color="#099480" />
                                 <Text className="ml-1 text-[10px] font-black uppercase text-emerald-800">Apply OT</Text>
                             </TouchableOpacity>
                         ) : null}
@@ -517,13 +517,13 @@ export default function OtPermissionsScreen() {
 
                 {loading && !refreshing ? (
                     <View className="flex-1 items-center justify-center">
-                        <ActivityIndicator size="large" color="#10B981" />
+                        <ActivityIndicator size="large" color="#0DB8A0" />
                     </View>
                 ) : (
                     <ScrollView
-                        className="flex-1 px-6"
+                        className="flex-1 px-4"
                         refreshControl={
-                            <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} tintColor="#10B981" />
+                            <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} tintColor="#0DB8A0" />
                         }
                     >
                         {mainTab !== 'permissions' ? (
@@ -663,12 +663,12 @@ export default function OtPermissionsScreen() {
             </Modal>
 
             <Modal visible={qrOpen} transparent animationType="fade" onRequestClose={() => setQrOpen(false)}>
-                <View className="flex-1 items-center justify-center bg-black/70 px-6">
+                <View className="flex-1 items-center justify-center bg-black/70 px-4">
                     <Text className="mb-3 text-center text-sm font-black text-white">{qrCaption}</Text>
                     <View className="rounded-3xl bg-white p-6">
                         {qrPayload ? <QRCode value={qrPayload} size={220} /> : null}
                     </View>
-                    <TouchableOpacity onPress={() => setQrOpen(false)} className="mt-8 rounded-full bg-white px-8 py-3">
+                    <TouchableOpacity onPress={() => setQrOpen(false)} className="mt-8 rounded-full bg-white px-4 py-3">
                         <Text className="font-black text-neutral-900">Close</Text>
                     </TouchableOpacity>
                 </View>

@@ -5,8 +5,8 @@
 @layer base {
   :root {
     --background: #F8FAFC;
-    --foreground: #0F172A;
-    --primary: #10B981;
+    --foreground: #0A2144;
+    --primary: #0DB8A0;
     --primary-foreground: #FFFFFF;
   }
 }

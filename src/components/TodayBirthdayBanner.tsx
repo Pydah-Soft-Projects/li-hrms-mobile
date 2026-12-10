@@ -13,7 +13,7 @@ export function TodayBirthdayBanner({ items }: { items: TodayBirthdayItem[] }) {
     return (
         <View className="mb-4 overflow-hidden rounded-2xl border border-emerald-200 bg-white">
             <View className="flex-row items-center border-b border-emerald-100 bg-emerald-50 px-3 py-2.5">
-                <Cake size={16} color="#047857" strokeWidth={2.5} />
+                <Cake size={16} color="#0A2144" strokeWidth={2.5} />
                 <Text className="ml-2 text-[10px] font-black uppercase tracking-widest text-emerald-800">
                     Today&apos;s birthday{items.length > 1 ? 's' : ''}
                 </Text>

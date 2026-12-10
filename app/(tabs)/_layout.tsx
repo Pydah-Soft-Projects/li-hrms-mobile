@@ -1,9 +1,11 @@
 import { Tabs, useRouter } from 'expo-router';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-    LayoutDashboard,
+    Home,
     Clock,
-    Calendar,
-    User,
+    CalendarDays,
+    CircleUserRound,
     Banknote,
     Users,
     Activity,
@@ -11,6 +13,9 @@ import {
     Receipt,
     Menu,
     X,
+    MessageSquareWarning,
+    LayoutDashboard,
+    Calendar,
     AlertTriangle,
 } from 'lucide-react-native';
 import { View, Platform, ActivityIndicator, Text, Modal, ScrollView, TouchableOpacity } from 'react-native';
@@ -52,6 +57,101 @@ function fallbackFeatureControl(role?: string | null): string[] {
     const r = String(role || '').toLowerCase();
     if (r === 'manager' || r === 'hr' || r === 'hod' || r === 'super_admin' || r === 'sub_admin') return MOBILE_FALLBACK_MODULES;
     return EMPLOYEE_FALLBACK_MODULES;
+}
+
+function CustomTabBar({
+    state,
+    descriptors,
+    navigation,
+    visibleTabs,
+    onMenuPress,
+}: BottomTabBarProps & { visibleTabs: Set<string>; onMenuPress: () => void }) {
+    const insets = useSafeAreaInsets();
+    const bottomPad = Math.max(insets.bottom, 10);
+
+    return (
+        <View
+            style={{
+                backgroundColor: '#0A2144',
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                paddingTop: 8,
+                paddingBottom: bottomPad,
+                paddingHorizontal: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                shadowColor: '#0A2144',
+                shadowOffset: { width: 0, height: -8 },
+                shadowOpacity: 0.16,
+                shadowRadius: 16,
+                elevation: 10,
+            }}
+        >
+            {state.routes.map((route, index) => {
+                if (!visibleTabs.has(route.name)) {
+                    return null;
+                }
+                const { options } = descriptors[route.key];
+
+                const isFocused = state.index === index;
+                const label = typeof options.title === 'string' ? options.title : route.name;
+                const color = isFocused ? '#FFFFFF' : '#94A3B8';
+
+                const onPress = () => {
+                    if (route.name === 'menu') {
+                        onMenuPress();
+                        return;
+                    }
+                    const event = navigation.emit({
+                        type: 'tabPress',
+                        target: route.key,
+                        canPreventDefault: true,
+                    });
+                    if (!isFocused && !event.defaultPrevented) {
+                        navigation.navigate(route.name, route.params);
+                    }
+                };
+
+                return (
+                    <TouchableOpacity
+                        key={route.key}
+                        accessibilityRole="button"
+                        accessibilityState={isFocused ? { selected: true } : {}}
+                        accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+                        onPress={onPress}
+                        activeOpacity={0.85}
+                        style={{
+                            flex: 1,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            paddingVertical: 7,
+                            marginHorizontal: 3,
+                            borderRadius: 16,
+                            backgroundColor: isFocused ? '#164E9E' : 'transparent',
+                        }}
+                    >
+                        {options.tabBarIcon ? options.tabBarIcon({ focused: isFocused, color, size: 21 }) : null}
+                        <Text
+                            numberOfLines={1}
+                            style={{
+                                color,
+                                fontSize: 9.5,
+                                fontWeight: '700',
+                                marginTop: 3,
+                            }}
+                        >
+                            {label}
+                        </Text>
+                    </TouchableOpacity>
+                );
+            })}
+        </View>
+    );
 }
 
 export default function TabLayout() {
@@ -123,7 +223,7 @@ export default function TabLayout() {
     if (isLoggingOut) {
         return (
             <View style={[fill, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }]}>
-                <ActivityIndicator size="large" color="#10B981" />
+                <ActivityIndicator size="large" color="#0DB8A0" />
                 <Text style={{ marginTop: 16, textAlign: 'center', fontSize: 11, fontWeight: '700', color: '#a3a3a3', letterSpacing: 1 }}>
                     Signing out…
                 </Text>
@@ -150,17 +250,24 @@ export default function TabLayout() {
     const showAttendance = canViewMobileModule(effectiveUser, 'ATTENDANCE');
     const showLiveAttendance = canViewLiveAttendanceModule(effectiveUser);
     const showProfile = canViewMobileModule(effectiveUser, 'PROFILE');
+    const showComplaints = canViewComplaintsModule(effectiveUser);
     const isSuperAdmin = effectiveUser?.role === 'super_admin';
 
-    // Menu layout items list
+    const visibleTabs = new Set<string>(['menu']);
+    if (showDashboard) visibleTabs.add('index');
+    if (!isSuperAdmin) visibleTabs.add('attendance');
+    if (showLeaves) visibleTabs.add('leaves');
+    if (showComplaints) visibleTabs.add('complaints');
+
+    // Menu layout items list (non-repeating items only)
     const menuItems = [
         {
-            name: 'Leaves & OD',
-            icon: Calendar,
-            route: '/(tabs)/leaves',
-            show: showLeaves,
-            color: '#10B981',
-            bg: '#ECFDF5',
+            name: 'Profile',
+            icon: CircleUserRound,
+            route: '/(tabs)/profile',
+            show: showProfile,
+            color: '#0A2144',
+            bg: '#EFF6FF',
         },
         {
             name: 'Live Attendance',
@@ -191,8 +298,8 @@ export default function TabLayout() {
             icon: Receipt,
             route: '/(tabs)/payslips',
             show: showPayslips,
-            color: '#10B981',
-            bg: '#ECFDF5',
+            color: '#0DB8A0',
+            bg: '#E6FAF7',
         },
         {
             name: 'OT & Permissions',
@@ -202,62 +309,23 @@ export default function TabLayout() {
             color: '#F59E0B',
             bg: '#FFFBEB',
         },
-        {
-            name: 'Complaints Hub',
-            icon: AlertTriangle,
-            route: '/(tabs)/complaints',
-            show: canViewComplaintsModule(effectiveUser),
-            color: '#EF4444',
-            bg: '#FEF2F2',
-        },
     ];
 
     return (
         <>
             <Tabs
+                tabBar={tabBarShown ? (props) => <CustomTabBar {...props} visibleTabs={visibleTabs} onMenuPress={() => setMenuOpen(true)} /> : () => null}
                 screenOptions={{
-                    tabBarActiveTintColor: '#10B981',
-                    tabBarInactiveTintColor: '#CBD5E1',
-                    tabBarLabelStyle: {
-                        fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif',
-                        fontWeight: '900',
-                        fontSize: 10,
-                        textTransform: 'uppercase',
-                        letterSpacing: 1,
-                        marginBottom: -5
-                    },
-                    tabBarStyle: tabBarShown
-                        ? {
-                              backgroundColor: '#FFFFFF',
-                              borderTopWidth: 0,
-                              elevation: 10,
-                              height: 100,
-                              paddingBottom: 35,
-                              paddingTop: 15,
-                              borderTopLeftRadius: 40,
-                              borderTopRightRadius: 40,
-                              position: 'absolute',
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              shadowColor: '#10B981',
-                              shadowOffset: { width: 0, height: -10 },
-                              shadowOpacity: 0.08,
-                              shadowRadius: 20,
-                              borderWidth: 2,
-                              borderColor: '#F1F5F9',
-                          }
-                        : { display: 'none' },
                     headerShown: false,
                 }}
             >
                 <Tabs.Screen
                     name="index"
                     options={{
-                        title: 'Home',
+                        title: 'Dashboard',
                         href: showDashboard ? undefined : null,
-                        tabBarIcon: ({ color, size }) => (
-                            <LayoutDashboard size={size} color={color} />
+                        tabBarIcon: ({ color, size, focused }) => (
+                            <Home size={size - 1} color={color} strokeWidth={focused ? 2.4 : 1.9} />
                         ),
                     }}
                 />
@@ -266,20 +334,31 @@ export default function TabLayout() {
                     name="attendance"
                     options={{
                         title: 'Attendance',
-                        href: showAttendance && !isSuperAdmin ? undefined : null,
-                        tabBarIcon: ({ color, size }) => (
-                            <Clock size={size} color={color} />
+                        href: !isSuperAdmin ? undefined : null,
+                        tabBarIcon: ({ color, size, focused }) => (
+                            <Clock size={size - 1} color={color} strokeWidth={focused ? 2.4 : 1.9} />
                         ),
                     }}
                 />
 
                 <Tabs.Screen
-                    name="profile"
+                    name="leaves"
                     options={{
-                        title: 'Profile',
-                        href: showProfile ? undefined : null,
-                        tabBarIcon: ({ color, size }) => (
-                            <User size={size} color={color} />
+                        title: 'Leaves',
+                        href: showLeaves ? undefined : null,
+                        tabBarIcon: ({ color, size, focused }) => (
+                            <CalendarDays size={size - 1} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+                        ),
+                    }}
+                />
+
+                <Tabs.Screen
+                    name="complaints"
+                    options={{
+                        title: 'Complaints',
+                        href: showComplaints ? undefined : null,
+                        tabBarIcon: ({ color, size, focused }) => (
+                            <MessageSquareWarning size={size - 1} color={color} strokeWidth={focused ? 2.4 : 1.9} />
                         ),
                     }}
                 />
@@ -294,13 +373,23 @@ export default function TabLayout() {
                     }}
                     options={{
                         title: 'Menu',
-                        tabBarIcon: ({ color, size }) => (
-                            <Menu size={size} color={color} />
+                        tabBarIcon: ({ color, size, focused }) => (
+                            <Menu size={size - 1} color={color} strokeWidth={focused ? 2.4 : 1.9} />
                         ),
                     }}
                 />
 
                 {/* Hidden tab screens (mapped to Menu bottom sheet drawer list) */}
+                <Tabs.Screen
+                    name="profile"
+                    options={{
+                        title: 'Profile',
+                        href: null,
+                        tabBarIcon: ({ color, size, focused }) => (
+                            <CircleUserRound size={size - 1} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+                        ),
+                    }}
+                />
                 <Tabs.Screen
                     name="live-attendance"
                     options={{
@@ -319,17 +408,6 @@ export default function TabLayout() {
                         href: null,
                         tabBarIcon: ({ color, size }) => (
                             <Users size={size} color={color} />
-                        ),
-                    }}
-                />
-
-                <Tabs.Screen
-                    name="leaves"
-                    options={{
-                        title: 'Leaves',
-                        href: null,
-                        tabBarIcon: ({ color, size }) => (
-                            <Calendar size={size} color={color} />
                         ),
                     }}
                 />
@@ -366,17 +444,6 @@ export default function TabLayout() {
                         ),
                     }}
                 />
-
-                <Tabs.Screen
-                    name="complaints"
-                    options={{
-                        title: 'Complaints',
-                        href: null,
-                        tabBarIcon: ({ color, size }) => (
-                            <AlertTriangle size={size} color={color} />
-                        ),
-                    }}
-                />
             </Tabs>
 
             {/* Menu Bottom-to-Top Overlay Sheet Modal */}
@@ -406,7 +473,7 @@ export default function TabLayout() {
                             paddingTop: 16,
                             paddingBottom: 45,
                             maxHeight: '75%',
-                            shadowColor: '#10B981',
+                            shadowColor: '#0DB8A0',
                             shadowOffset: { width: 0, height: -12 },
                             shadowOpacity: 0.1,
                             shadowRadius: 24,
@@ -472,7 +539,7 @@ export default function TabLayout() {
                                                     borderRadius: 24,
                                                     padding: 16,
                                                     marginBottom: 10,
-                                                    shadowColor: '#10B981',
+                                                    shadowColor: '#0A2144',
                                                     shadowOffset: { width: 0, height: 4 },
                                                     shadowOpacity: 0.02,
                                                     shadowRadius: 8,

@@ -20,7 +20,7 @@ export function ProfileHero() {
                         />
                     ) : (
                         <View className="h-28 w-28 items-center justify-center rounded-[36px] bg-emerald-50">
-                            <UserIcon size={56} color="#10B981" strokeWidth={2.5} />
+                            <UserIcon size={56} color="#0DB8A0" strokeWidth={2.5} />
                         </View>
                     )}
                 </View>

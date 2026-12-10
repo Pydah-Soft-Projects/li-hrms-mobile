@@ -169,7 +169,7 @@ export function EntityFiltersBar({
                     onPress={() => setFiltersOpen((v) => !v)}
                     className={`h-9 w-9 items-center justify-center rounded-lg border ${filtersOpen ? 'border-emerald-300 bg-emerald-50' : 'border-neutral-200 bg-white'}`}
                 >
-                    <Funnel size={14} color={filtersOpen ? '#047857' : '#64748B'} />
+                    <Funnel size={14} color={filtersOpen ? '#0A2144' : '#64748B'} />
                 </TouchableOpacity>
             </View>
 

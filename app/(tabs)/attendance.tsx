@@ -3,10 +3,13 @@ import {
     Text,
     ScrollView,
     RefreshControl,
+    TouchableOpacity,
+    Modal,
+    ActivityIndicator,
     useWindowDimensions,
 } from 'react-native';
 import { MotiView, MotiText } from 'moti';
-import { Clock, MapPin, CheckCircle2, AlertCircle, History, Radio } from 'lucide-react-native';
+import { Clock, MapPin, CheckCircle2, AlertCircle, History, Radio, ChevronLeft, ChevronRight, X } from 'lucide-react-native';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -44,6 +47,10 @@ type CalDay = {
     shifts?: CalShift[];
     inTime?: string | null;
     outTime?: string | null;
+    hasLeave?: boolean;
+    hasOD?: boolean;
+    leaveInfo?: { isHalfDay?: boolean; halfDayType?: string | null; leaveType?: string; purpose?: string } | null;
+    odInfo?: { isHalfDay?: boolean; halfDayType?: string | null; odType?: string; purpose?: string } | null;
 };
 
 type ListDayRow = {
@@ -53,6 +60,31 @@ type ListDayRow = {
     outStr: string | null;
     label: string;
 };
+
+type LeaveOrOdRecord = {
+    _id?: string;
+    leaveType?: string;
+    odType?: string;
+    odType_extended?: string;
+    status?: string;
+    fromDate?: string;
+    toDate?: string;
+    purpose?: string;
+    placeVisited?: string;
+    isHalfDay?: boolean;
+    halfDayType?: string;
+    odStartTime?: string;
+    odEndTime?: string;
+    durationHours?: number;
+    numberOfDays?: number;
+};
+
+function dateInRecordRange(ymd: string, fromDate?: string, toDate?: string): boolean {
+    if (!fromDate) return false;
+    const start = String(fromDate).slice(0, 10);
+    const end = toDate ? String(toDate).slice(0, 10) : start;
+    return ymd >= start && ymd <= end;
+}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
     return v != null && typeof v === 'object' && !Array.isArray(v);
@@ -82,6 +114,25 @@ function formatWorkedHours(h: number | null | undefined): string {
     return `${hh}h ${String(mm).padStart(2, '0')}m`;
 }
 
+function computeLiveWorkedHours(
+    serverTotalHours: number | null | undefined,
+    inIso: string | null | undefined,
+    outIso: string | null | undefined,
+    now: Date
+): number | null | undefined {
+    if (serverTotalHours != null && Number(serverTotalHours) > 0) {
+        return Number(serverTotalHours);
+    }
+    if (inIso) {
+        const inMs = Date.parse(inIso);
+        const endMs = outIso ? Date.parse(outIso) : now.getTime();
+        if (!Number.isNaN(inMs) && !Number.isNaN(endMs) && endMs > inMs) {
+            return (endMs - inMs) / 3600000;
+        }
+    }
+    return serverTotalHours;
+}
+
 function formatLateEarly(mins: number | null | undefined): string {
     if (mins == null || mins <= 0) return 'None';
     return `${mins} min`;
@@ -103,11 +154,31 @@ export default function AttendanceScreen() {
     const [recentAttendanceList, setRecentAttendanceList] = useState<ListDayRow[]>([]);
     const [lastSynced, setLastSynced] = useState<Date | null>(null);
     const [todayDetail, setTodayDetail] = useState<CalDay | null>(null);
+    const [myLeaves, setMyLeaves] = useState<LeaveOrOdRecord[]>([]);
+    const [myODs, setMyODs] = useState<LeaveOrOdRecord[]>([]);
+    const [selectedCalDate, setSelectedCalDate] = useState<string>(() => todayYmdIST());
+    const [dayModalOpen, setDayModalOpen] = useState(false);
+    const [monthLoading, setMonthLoading] = useState(false);
 
     const today = todayYmdIST();
     const { year: istY, month: istM } = istYearMonth();
+    const [viewYear, setViewYear] = useState<number>(() => istY);
+    const [viewMonth, setViewMonth] = useState<number>(() => istM);
     const todayRef = useRef(today);
     todayRef.current = today;
+
+    const changeMonth = (delta: number) => {
+        if (monthLoading) return;
+        const next = new Date(viewYear, viewMonth - 1 + delta, 1);
+        const ny = next.getFullYear();
+        const nm = next.getMonth() + 1;
+        setMonthLoading(true);
+        setDayModalOpen(false);
+        setViewYear(ny);
+        setViewMonth(nm);
+        const defaultDay = ny === istY && nm === istM ? today : `${ny}-${String(nm).padStart(2, '0')}-01`;
+        setSelectedCalDate(defaultDay);
+    };
 
     const loadCalendar = useCallback(async () => {
         if (!useAuthStore.getState().isAuthenticated) return;
@@ -121,14 +192,20 @@ export default function AttendanceScreen() {
         const todayY = todayRef.current;
         const listStart = addCalendarDaysIST(todayY, -13);
         try {
-            const [calRes, detailRes, listRes] = await Promise.all([
-                api.getAttendanceCalendar(empNo, istY, istM),
+            const [calRes, detailRes, listRes, leavesRes, odsRes] = await Promise.all([
+                api.getAttendanceCalendar(empNo, viewYear, viewMonth),
                 api.getAttendanceDetail(empNo, todayY),
                 api.getAttendanceList(empNo, listStart, todayY, 1, 40).catch(() => ({
                     status: 500,
                     data: { success: false as const },
                 })),
+                api.getMyLeaves().catch(() => ({ data: { success: false, data: [] } })),
+                api.getMyODs().catch(() => ({ data: { success: false, data: [] } })),
             ]);
+            const lvData = (leavesRes as { data?: { data?: unknown } })?.data?.data;
+            setMyLeaves(Array.isArray(lvData) ? (lvData as LeaveOrOdRecord[]) : []);
+            const odData = (odsRes as { data?: { data?: unknown } })?.data?.data;
+            setMyODs(Array.isArray(odData) ? (odData as LeaveOrOdRecord[]) : []);
 
             const body = calRes.data;
             if (!body.success || !body.data || typeof body.data !== 'object' || Array.isArray(body.data)) {
@@ -142,8 +219,8 @@ export default function AttendanceScreen() {
                     if (d) next[k] = d;
                 }
                 setCalendarMap(next);
-                setPeriodYear(body.year ?? istY);
-                setPeriodMonth(body.month ?? istM);
+                setPeriodYear(body.year ?? viewYear);
+                setPeriodMonth(body.month ?? viewMonth);
             }
 
             const det = detailRes.data as { success?: boolean; data?: unknown };
@@ -183,8 +260,9 @@ export default function AttendanceScreen() {
         } finally {
             setLoading(false);
             setRefreshing(false);
+            setMonthLoading(false);
         }
-    }, [empNo, istY, istM]);
+    }, [empNo, viewYear, viewMonth]);
 
     useEffect(() => {
         const tick = setInterval(() => setTime(new Date()), 1000);
@@ -270,7 +348,7 @@ export default function AttendanceScreen() {
 
     if (!empNo && !loading) {
         return (
-            <View className="flex-1 bg-white items-center justify-center px-8">
+            <View className="flex-1 bg-white items-center justify-center px-4">
                 <StatusBar style="dark" />
                 <Text className="text-neutral-600 text-center font-semibold">{error || 'No employee linked.'}</Text>
             </View>
@@ -281,41 +359,38 @@ export default function AttendanceScreen() {
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
 
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
 
             <SafeAreaView className="flex-1">
                 <ScrollView
-                    className="flex-1 px-8 pt-6"
+                    className="flex-1 px-4 pt-3"
                     showsVerticalScrollIndicator={false}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadCalendar(); }} />
                     }
                 >
-                    <View className="mb-8 flex-row items-start justify-between">
-                        <View className="flex-1 mr-2">
+                    <View className="mb-3 flex-row items-center justify-between">
+                        <View className="mr-2 flex-1">
                             <View className="mb-1 flex-row items-center">
-                                <View className="mr-2 h-1 w-8 rounded-full bg-primary" />
-                                <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
-                                    Live (syncs {Math.round(POLL_MS / 1000)}s)
+                                <View className="mr-2 h-1 w-6 rounded-full bg-[#1D63ED]" />
+                                <Text className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                                    My Attendance
                                 </Text>
                             </View>
-                            <Text className="text-4xl font-black tracking-tight text-neutral-900">
-                                Logs<Text className="text-primary">.</Text>Live
+                            <Text className="text-2xl font-black tracking-tight text-[#0A2144]">
+                                Attendance
                             </Text>
-                            <Text className="mt-1 text-[11px] font-semibold text-neutral-400">
-                                Period: {periodMonth ?? istM}/{periodYear ?? istY} · Today (IST) {formatDateOnlyIST(today)}
+                            <Text className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                                Today · {formatDateOnlyIST(today)} (IST)
                             </Text>
                         </View>
                         <View className="items-end">
-                            <View className="flex-row items-center rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5">
-                                <Radio size={12} color="#059669" />
-                                <Text className="ml-1.5 text-[10px] font-black uppercase text-emerald-700">IST</Text>
-                            </View>
-                            {lastSynced && (
-                                <Text className="mt-1 max-w-[140px] text-right text-[9px] text-neutral-400">
-                                    Updated {lastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            <View className="flex-row items-center rounded-full border border-blue-100 bg-[#EFF6FF] px-3 py-1.5">
+                                <Radio size={12} color="#1D63ED" />
+                                <Text className="ml-1.5 text-[10px] font-black uppercase text-[#1D63ED]">
+                                    {lastSynced ? lastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'IST'}
                                 </Text>
-                            )}
+                            </View>
                         </View>
                     </View>
 
@@ -335,230 +410,469 @@ export default function AttendanceScreen() {
                             ) : null}
 
                             <MotiView
-                                from={{ opacity: 0, translateY: 20 }}
+                                from={{ opacity: 0, translateY: 12 }}
                                 animate={{ opacity: 1, translateY: 0 }}
-                                className="mb-8 items-center rounded-[40px] border-2 border-neutral-50 bg-white p-8 shadow-2xl shadow-neutral-200/50"
+                                className="mb-3 rounded-2xl border border-slate-100 bg-white p-3.5 shadow-sm"
                             >
-                                <Text className="mb-3 text-[10px] font-black uppercase tracking-[4px] text-neutral-400">
-                                    Workplace time (IST)
-                                </Text>
-                                <MotiText
-                                    key={time.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}
-                                    from={{ opacity: 0.5 }}
-                                    animate={{ opacity: 1 }}
-                                    className="mb-6 text-5xl font-black tracking-tighter text-neutral-900"
-                                    style={{ fontVariant: ['tabular-nums'] }}
-                                >
-                                    {time.toLocaleTimeString('en-IN', {
-                                        timeZone: 'Asia/Kolkata',
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                        second: '2-digit',
-                                        hour12: true,
-                                    })}
-                                </MotiText>
-
-                                <View
-                                    className={`mb-6 flex-row items-center rounded-2xl border px-5 py-2.5 ${
-                                        isHolidayToday
-                                            ? 'border-red-200 bg-red-50'
-                                            : isWeekOffToday
-                                              ? 'border-orange-200 bg-orange-50'
-                                              : 'border-emerald-100/50 bg-emerald-50'
-                                    }`}
-                                >
-                                    <MapPin
-                                        size={16}
-                                        color={isHolidayToday ? '#DC2626' : isWeekOffToday ? '#EA580C' : '#10B981'}
-                                        strokeWidth={2.5}
-                                    />
-                                    <Text
-                                        className={`ml-2 flex-1 text-xs font-bold italic tracking-tight ${
-                                            isHolidayToday ? 'text-red-800' : isWeekOffToday ? 'text-orange-800' : 'text-emerald-700'
+                                <View className="mb-2.5 flex-row items-center justify-between">
+                                    <Text className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                        Today — {shiftLabel}
+                                    </Text>
+                                    <View
+                                        className={`flex-row items-center rounded-full border px-3 py-1 ${
+                                            isHolidayToday
+                                                ? 'border-red-200 bg-red-50'
+                                                : isWeekOffToday
+                                                  ? 'border-orange-200 bg-orange-50'
+                                                  : 'border-blue-100 bg-[#EFF6FF]'
                                         }`}
                                     >
-                                        {statusLine}
-                                    </Text>
+                                        <MapPin
+                                            size={12}
+                                            color={isHolidayToday ? '#DC2626' : isWeekOffToday ? '#EA580C' : '#1D63ED'}
+                                            strokeWidth={2.5}
+                                        />
+                                        <Text
+                                            className={`ml-1.5 text-[10px] font-black uppercase ${
+                                                isHolidayToday ? 'text-red-800' : isWeekOffToday ? 'text-orange-800' : 'text-[#1D63ED]'
+                                            }`}
+                                        >
+                                            {statusLine}
+                                        </Text>
+                                    </View>
                                 </View>
 
-                                <View
-                                    className="w-full rounded-3xl border border-neutral-100 bg-neutral-50/80 px-5 py-4"
-                                    style={{ maxWidth: Math.min(width - 64, 400) }}
-                                >
+                                <View className="w-full rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5">
                                     {isNonWorkingToday ? (
-                                        <>
-                                            <Text className="mb-2 text-center text-[10px] font-black uppercase tracking-widest text-neutral-500">
-                                                {isHolidayToday ? 'Holiday' : 'Week off'} — today
-                                            </Text>
-                                            <Text className="text-center text-sm font-semibold leading-5 text-neutral-700">
-                                                {isHolidayToday
-                                                    ? 'No regular shift is expected (workspace calendar). Any punches are for audit only.'
-                                                    : 'Weekly off — same behavior as the web attendance calendar for employees.'}
-                                            </Text>
-                                            <Text className="mt-3 text-center text-[10px] leading-4 text-neutral-400">
-                                                In/out times below are hidden unless you have exception work logged.
-                                            </Text>
-                                        </>
+                                        <Text className="text-center text-xs font-semibold text-neutral-700">
+                                            {isHolidayToday
+                                                ? 'Holiday — no regular shift expected today.'
+                                                : 'Weekly off — no regular shift expected today.'}
+                                        </Text>
                                     ) : (
                                         <>
-                                            <Text className="mb-2 text-center text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                                                Today — {shiftLabel}
-                                            </Text>
-                                            <Text className="mb-3 text-center text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                                                Calendar + live detail (same endpoints as web)
-                                            </Text>
                                             <View className="flex-row justify-between">
-                                                <View>
-                                                    <Text className="text-[10px] font-black uppercase text-neutral-400">In</Text>
-                                                    <Text className="text-lg font-black text-neutral-900">
+                                                <View className="flex-1">
+                                                    <Text className="text-[9px] font-black uppercase text-slate-400">In</Text>
+                                                    <Text className="mt-0.5 text-base font-black text-[#0A2144]">
                                                         {inStr ? formatTimeIST(inStr) : '—'}
                                                     </Text>
                                                 </View>
-                                                <View className="items-end">
-                                                    <Text className="text-[10px] font-black uppercase text-neutral-400">Out</Text>
-                                                    <Text className="text-lg font-black text-neutral-900">
+                                                <View className="flex-1 items-center">
+                                                    <Text className="text-[9px] font-black uppercase text-slate-400">Out</Text>
+                                                    <Text className="mt-0.5 text-base font-black text-[#0A2144]">
                                                         {outStr ? formatTimeIST(outStr) : '—'}
                                                     </Text>
                                                 </View>
+                                                <View className="flex-1 items-end">
+                                                    <Text className="text-[9px] font-black uppercase text-slate-400">Hours</Text>
+                                                    <Text className="mt-0.5 text-base font-black text-[#1D63ED]">
+                                                        {isNonWorkingToday
+                                                            ? '—'
+                                                            : formatWorkedHours(computeLiveWorkedHours(mergedToday?.totalHours, inStr, outStr, time))}
+                                                    </Text>
+                                                </View>
                                             </View>
-                                            <Text className="mt-3 text-center text-[10px] leading-4 text-neutral-400">
-                                                Check-in/out reflect device punches synced to HRMS.
-                                            </Text>
+                                            <View className="mt-2 flex-row items-center justify-between border-t border-slate-200/70 pt-2">
+                                                <Text className="text-[10px] font-bold text-slate-500">
+                                                    Late: {formatLateEarly(mergedToday?.lateInMinutes ?? undefined)} · Early: {formatLateEarly(mergedToday?.earlyOutMinutes ?? undefined)}
+                                                </Text>
+                                                {inStr && !outStr ? (
+                                                    <Text className="text-[10px] font-extrabold text-[#1D63ED]">Live since IN</Text>
+                                                ) : null}
+                                            </View>
                                         </>
                                     )}
                                 </View>
                             </MotiView>
 
-                            <View className="mb-8 flex-row justify-between">
-                                <View className="w-[47%] items-center rounded-[32px] border-2 border-neutral-50 bg-white p-6 shadow-sm">
-                                    <View className="mb-4 h-12 w-12 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50">
-                                        <Clock size={24} color="#059669" strokeWidth={2.5} />
-                                    </View>
-                                    <Text className="mb-1 text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                                        Hours
-                                    </Text>
-                                    <Text className="text-xl font-black tracking-tight text-neutral-900">
-                                        {isNonWorkingToday ? '—' : formatWorkedHours(mergedToday?.totalHours ?? undefined)}
-                                    </Text>
-                                    {isNonWorkingToday ? (
-                                        <Text className="mt-1 text-center text-[10px] font-semibold text-neutral-400">N/A</Text>
-                                    ) : null}
-                                </View>
-                                <View className="w-[47%] items-center rounded-[32px] border-2 border-neutral-50 bg-white p-6 shadow-sm">
-                                    <View className="mb-4 h-12 w-12 items-center justify-center rounded-2xl border border-amber-100 bg-amber-50">
-                                        <AlertCircle size={24} color="#D97706" strokeWidth={2.5} />
-                                    </View>
-                                    <Text className="mb-1 text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                                        Late / early
-                                    </Text>
-                                    <Text className="text-center text-xs font-bold leading-5 text-neutral-900">
-                                        {isNonWorkingToday
-                                            ? 'Not applicable'
-                                            : `In: ${formatLateEarly(mergedToday?.lateInMinutes ?? undefined)}\nOut: ${formatLateEarly(mergedToday?.earlyOutMinutes ?? undefined)}`}
-                                    </Text>
-                                </View>
-                            </View>
+                            {(() => {
+                                const calYear = periodYear ?? istY;
+                                const calMonth = periodMonth ?? istM;
+                                const sortedKeys = Object.keys(calendarMap)
+                                    .filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k))
+                                    .sort();
 
-                            {recentAttendanceList.length > 0 && (
-                                <View className="mb-8">
-                                    <Text className="mb-1 text-lg font-black tracking-tight text-neutral-900">
-                                        Recent daily records
-                                    </Text>
-                                    <Text className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                                        From attendance register · rolling 14 days (IST)
-                                    </Text>
-                                    <View className="rounded-[28px] border border-neutral-100 bg-white p-4">
-                                        {recentAttendanceList.map((row, idx) => (
-                                            <View
-                                                key={`${row.date}-${idx}`}
-                                                className={`flex-row items-center justify-between py-2 ${
-                                                    idx < recentAttendanceList.length - 1 ? 'border-b border-neutral-100' : ''
-                                                }`}
-                                            >
-                                                <View className="min-w-0 flex-1 pr-2">
-                                                    <Text className="text-xs font-black text-neutral-900">{row.label}</Text>
-                                                    <Text className="text-[10px] font-bold uppercase text-neutral-400">
-                                                        {row.status.replace(/_/g, ' ')}
-                                                    </Text>
-                                                </View>
-                                                <Text className="text-xs font-bold text-neutral-600">
-                                                    {row.inStr ? formatTimeIST(row.inStr) : '—'} ·{' '}
-                                                    {row.outStr ? formatTimeIST(row.outStr) : '—'}
-                                                </Text>
-                                            </View>
-                                        ))}
-                                    </View>
-                                </View>
-                            )}
+                                const cells: Array<{ day: number | null; key: string; dateKey?: string; monthTag?: string }> = [];
+                                let monthLabel = new Date(calYear, calMonth - 1, 1).toLocaleDateString('en-US', {
+                                    month: 'long',
+                                    year: 'numeric',
+                                });
 
-                            <View className="mb-6 flex-row items-center justify-between">
-                                <Text className="text-lg font-black tracking-tight text-neutral-900">Recent days</Text>
-                                <View className="flex-row items-center rounded-full border border-neutral-100 bg-neutral-50 px-4 py-2">
-                                    <History size={14} color="#64748B" strokeWidth={2.5} />
-                                    <Text className="ml-2 text-[10px] font-black uppercase tracking-widest text-neutral-500">
-                                        This period
-                                    </Text>
-                                </View>
-                            </View>
+                                if (sortedKeys.length > 0) {
+                                    const [sy, sm, sd] = sortedKeys[0].split('-').map(Number);
+                                    const [ey, em, ed] = sortedKeys[sortedKeys.length - 1].split('-').map(Number);
+                                    const startDate = new Date(sy, sm - 1, sd);
+                                    const endDate = new Date(ey, em - 1, ed);
+                                    const firstWeekday = startDate.getDay();
+                                    for (let i = 0; i < firstWeekday; i++) {
+                                        cells.push({ day: null, key: `pad-${i}` });
+                                    }
+                                    const cur = new Date(startDate);
+                                    while (cur <= endDate) {
+                                        const cy = cur.getFullYear();
+                                        const cm = cur.getMonth() + 1;
+                                        const cd = cur.getDate();
+                                        const dateKey = `${cy}-${String(cm).padStart(2, '0')}-${String(cd).padStart(2, '0')}`;
+                                        const monthTag =
+                                            cd === 1 && (sm !== em || sy !== ey)
+                                                ? cur.toLocaleDateString('en-US', { month: 'short' })
+                                                : undefined;
+                                        cells.push({ day: cd, key: dateKey, dateKey, monthTag });
+                                        cur.setDate(cur.getDate() + 1);
+                                    }
+                                    if (sm !== em || sy !== ey) {
+                                        const sTxt = `${sd} ${startDate.toLocaleDateString('en-US', { month: 'short' })}`;
+                                        const eTxt = `${ed} ${endDate.toLocaleDateString('en-US', { month: 'short' })}`;
+                                        monthLabel = `${sTxt} – ${eTxt}`;
+                                    }
+                                } else {
+                                    const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+                                    const firstWeekday = new Date(calYear, calMonth - 1, 1).getDay();
+                                    for (let i = 0; i < firstWeekday; i++) {
+                                        cells.push({ day: null, key: `pad-${i}` });
+                                    }
+                                    for (let d = 1; d <= daysInMonth; d++) {
+                                        const dateKey = `${calYear}-${String(calMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                                        cells.push({ day: d, key: dateKey, dateKey });
+                                    }
+                                }
 
-                            <View className="mb-32">
-                                {recentRows.length === 0 ? (
-                                    <Text className="text-center text-sm text-neutral-400">No days in this period yet.</Text>
-                                ) : (
-                                    recentRows.map((log, idx) => {
-                                        const st = (log.status || '').toUpperCase();
-                                        const ok = st === 'PRESENT' || st === 'OD' || st === 'LEAVE';
-                                        const presentish = st === 'PRESENT' || st === 'PARTIAL' || st === 'HALF_DAY';
-                                        const hol = st === 'HOLIDAY';
-                                        const wo = st === 'WEEK_OFF';
-                                        return (
-                                            <MotiView
-                                                key={log.dateKey}
-                                                from={{ opacity: 0, translateX: -10 }}
-                                                animate={{ opacity: 1, translateX: 0 }}
-                                                transition={{ delay: idx * 60 }}
-                                                className="mb-4 flex-row items-center rounded-[32px] border-2 border-neutral-50 bg-white p-6 shadow-sm"
-                                            >
-                                                <View
-                                                    className={`h-14 w-14 items-center justify-center rounded-[22px] border ${
-                                                        hol
-                                                            ? 'border-red-100 bg-red-50'
-                                                            : wo
-                                                              ? 'border-orange-100 bg-orange-50'
-                                                              : presentish
-                                                                ? 'border-emerald-100 bg-emerald-50'
-                                                                : ok
-                                                                  ? 'border-sky-100 bg-sky-50'
-                                                                  : 'border-rose-100 bg-rose-50'
-                                                    }`}
+                                while (cells.length % 7 !== 0) {
+                                    cells.push({ day: null, key: `tail-${cells.length}` });
+                                }
+
+                                const activeKey = selectedCalDate || today;
+                                const activeDay = activeKey === today ? mergedToday : calendarMap[activeKey] || null;
+                                const activeBounds = shiftBounds(activeDay?.shifts);
+                                const activeIn = activeDay?.inTime ?? activeBounds.inStr;
+                                const activeOut = activeDay?.outTime ?? activeBounds.outStr;
+                                const activeStatus = (activeDay?.status || '').toUpperCase() || 'NO RECORD';
+                                const activeHours =
+                                    activeKey === today
+                                        ? computeLiveWorkedHours(activeDay?.totalHours, activeIn, activeOut, time)
+                                        : activeDay?.totalHours;
+
+                                return (
+                                    <View className="mb-28">
+                                        <View className="mb-3 flex-row items-center justify-between">
+                                            <Text className="text-lg font-black tracking-tight text-[#0A2144]">
+                                                Attendance calendar
+                                            </Text>
+                                            <View className="flex-row items-center gap-1.5">
+                                                <TouchableOpacity
+                                                    onPress={() => changeMonth(-1)}
+                                                    disabled={monthLoading}
+                                                    activeOpacity={0.7}
+                                                    hitSlop={6}
+                                                    className={`h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white ${monthLoading ? 'opacity-50' : ''}`}
+                                                    accessibilityLabel="Previous month"
                                                 >
-                                                    <CheckCircle2
-                                                        size={24}
-                                                        color={
-                                                            hol ? '#DC2626' : wo ? '#EA580C' : presentish ? '#10B981' : ok ? '#0EA5E9' : '#EF4444'
+                                                    <ChevronLeft size={15} color="#0A2144" strokeWidth={2.5} />
+                                                </TouchableOpacity>
+                                                <View className="flex-row items-center rounded-full bg-[#EFF6FF] px-3 py-1">
+                                                    {monthLoading ? (
+                                                        <ActivityIndicator size="small" color="#1D63ED" style={{ marginRight: 5, transform: [{ scale: 0.7 }] }} />
+                                                    ) : null}
+                                                    <Text className="text-[10px] font-black uppercase tracking-wider text-[#1D63ED]">
+                                                        {monthLabel}
+                                                    </Text>
+                                                </View>
+                                                <TouchableOpacity
+                                                    onPress={() => changeMonth(1)}
+                                                    disabled={monthLoading}
+                                                    activeOpacity={0.7}
+                                                    hitSlop={6}
+                                                    className={`h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white ${monthLoading ? 'opacity-50' : ''}`}
+                                                    accessibilityLabel="Next month"
+                                                >
+                                                    <ChevronRight size={15} color="#0A2144" strokeWidth={2.5} />
+                                                </TouchableOpacity>
+                                            </View>
+                                        </View>
+
+                                        <View className="relative rounded-3xl border border-slate-100 bg-white p-3.5 shadow-sm">
+                                            {monthLoading ? (
+                                                <View className="absolute inset-0 z-10 items-center justify-center rounded-3xl bg-white/75">
+                                                    <ActivityIndicator size="small" color="#1D63ED" />
+                                                    <Text className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0A2144]">
+                                                        Loading month…
+                                                    </Text>
+                                                </View>
+                                            ) : null}
+                                            {/* Weekday headers */}
+                                            <View className="mb-2 flex-row">
+                                                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((wd, idx) => (
+                                                    <View key={`${wd}-${idx}`} className="flex-1 items-center py-1">
+                                                        <Text className="text-[10px] font-black uppercase text-slate-400">{wd}</Text>
+                                                    </View>
+                                                ))}
+                                            </View>
+
+                                            {/* Calendar grid */}
+                                            <View className="flex-row flex-wrap">
+                                                {cells.map((cell) => {
+                                                    if (!cell.day || !cell.dateKey) {
+                                                        return <View key={cell.key} style={{ width: '14.285%' }} className="h-10" />;
+                                                    }
+                                                    const info = calendarMap[cell.dateKey];
+                                                    const st = (info?.status || '').toUpperCase();
+                                                    const hasOd = Boolean(info?.hasOD) || st === 'OD';
+                                                    const hasLeave = Boolean(info?.hasLeave) || st === 'LEAVE';
+                                                    const hasLateOrEarly =
+                                                        (info?.lateInMinutes ?? 0) > 0 ||
+                                                        (info?.earlyOutMinutes ?? 0) > 0 ||
+                                                        Boolean(info?.shifts?.some((s) => s.isLateIn));
+                                                    const isSelected = dayModalOpen && activeKey === cell.dateKey;
+                                                    const isTodayCell = today === cell.dateKey;
+
+                                                    let bg = '#F8FAFC';
+                                                    let fg = '#64748B';
+                                                    if (st === 'PRESENT') {
+                                                        bg = '#ECFDF5';
+                                                        fg = '#059669';
+                                                    } else if (st === 'PARTIAL' || st === 'HALF_DAY') {
+                                                        bg = '#E0F2FE';
+                                                        fg = '#0284C7';
+                                                    } else if (hasLeave || hasOd) {
+                                                        bg = '#DBEAFE';
+                                                        fg = '#0A2144';
+                                                    } else if (st === 'ABSENT') {
+                                                        bg = '#FFE4E6';
+                                                        fg = '#E11D48';
+                                                    } else if (st === 'HOLIDAY') {
+                                                        bg = '#FCE7F3';
+                                                        fg = '#BE185D';
+                                                    } else if (st === 'WEEK_OFF') {
+                                                        bg = '#E2E8F0';
+                                                        fg = '#475569';
+                                                    }
+
+                                                    return (
+                                                        <View key={cell.key} style={{ width: '14.285%' }} className="items-center py-0.5">
+                                                            <TouchableOpacity
+                                                                onPress={() => {
+                                                                    setSelectedCalDate(cell.dateKey!);
+                                                                    setDayModalOpen(true);
+                                                                }}
+                                                                activeOpacity={0.75}
+                                                                style={{
+                                                                    backgroundColor: isSelected ? '#0A2144' : bg,
+                                                                    borderWidth: isTodayCell && !isSelected ? 1.5 : 0,
+                                                                    borderColor: '#1D63ED',
+                                                                }}
+                                                                className="relative h-9 w-9 items-center justify-center rounded-xl"
+                                                            >
+                                                                <Text
+                                                                    style={{ color: isSelected ? '#FFFFFF' : fg }}
+                                                                    className="text-xs font-extrabold"
+                                                                >
+                                                                    {cell.day}
+                                                                </Text>
+                                                                {hasOd ? (
+                                                                    <View
+                                                                        style={{ backgroundColor: isSelected ? '#38BDF8' : '#0A2144' }}
+                                                                        className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full"
+                                                                    />
+                                                                ) : null}
+                                                                {(st === 'PRESENT' || st === 'PARTIAL' || st === 'HALF_DAY') && hasLateOrEarly ? (
+                                                                    <View
+                                                                        style={{ backgroundColor: '#EF4444' }}
+                                                                        className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full"
+                                                                    />
+                                                                ) : null}
+                                                            </TouchableOpacity>
+                                                        </View>
+                                                    );
+                                                })}
+                                            </View>
+
+                                            {/* Legend */}
+                                            <View className="mt-3 flex-row flex-wrap justify-between border-t border-slate-100 pt-2.5">
+                                                {[
+                                                    { label: 'Present', color: '#059669' },
+                                                    { label: 'Late/Early', color: '#EF4444' },
+                                                    { label: 'Partial', color: '#0284C7' },
+                                                    { label: 'Leave/OD', color: '#0A2144' },
+                                                    { label: 'Absent', color: '#E11D48' },
+                                                    { label: 'Holiday', color: '#DB2777' },
+                                                    { label: 'Week Off', color: '#64748B' },
+                                                ].map((item) => (
+                                                    <View key={item.label} className="mr-2 mb-1 flex-row items-center">
+                                                        <View
+                                                            style={{ backgroundColor: item.color }}
+                                                            className="mr-1 h-2 w-2 rounded-full"
+                                                        />
+                                                        <Text className="text-[9px] font-bold text-slate-500">{item.label}</Text>
+                                                    </View>
+                                                ))}
+                                            </View>
+                                        </View>
+
+                                        {/* Day Details Popup Modal */}
+                                        <Modal
+                                            visible={dayModalOpen}
+                                            transparent
+                                            animationType="fade"
+                                            onRequestClose={() => setDayModalOpen(false)}
+                                        >
+                                            <TouchableOpacity
+                                                activeOpacity={1}
+                                                onPress={() => setDayModalOpen(false)}
+                                                className="flex-1 items-center justify-center bg-black/50 px-6"
+                                            >
+                                                <TouchableOpacity
+                                                    activeOpacity={1}
+                                                    className="w-full max-w-[360px] rounded-3xl bg-white p-5 shadow-xl"
+                                                >
+                                                    <View className="mb-3 flex-row items-center justify-between">
+                                                        <View>
+                                                            <Text className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                                                Attendance detail
+                                                            </Text>
+                                                            <Text className="text-base font-black text-[#0A2144]">
+                                                                {activeKey === today ? `Today · ${activeKey}` : activeKey}
+                                                            </Text>
+                                                        </View>
+                                                        <TouchableOpacity
+                                                            onPress={() => setDayModalOpen(false)}
+                                                            className="h-8 w-8 items-center justify-center rounded-full bg-slate-100"
+                                                        >
+                                                            <X size={16} color="#0A2144" strokeWidth={2.5} />
+                                                        </TouchableOpacity>
+                                                    </View>
+
+                                                    <View className="mb-3 flex-row flex-wrap gap-2">
+                                                        <View className="rounded-full bg-[#EFF6FF] px-3 py-1">
+                                                            <Text className="text-[10px] font-black uppercase text-[#1D63ED]">
+                                                                {activeStatus.replace(/_/g, ' ')}
+                                                            </Text>
+                                                        </View>
+                                                        {activeDay?.hasOD ? (
+                                                            <View className="rounded-full bg-[#DBEAFE] px-3 py-1">
+                                                                <Text className="text-[10px] font-black uppercase text-[#0A2144]">
+                                                                    {activeDay.odInfo?.isHalfDay
+                                                                        ? `OD · ${activeDay.odInfo.halfDayType === 'first_half' ? '1st Half' : '2nd Half'}`
+                                                                        : 'Approved OD'}
+                                                                </Text>
+                                                            </View>
+                                                        ) : null}
+                                                        {activeDay?.hasLeave ? (
+                                                            <View className="rounded-full bg-[#FEF3C7] px-3 py-1">
+                                                                <Text className="text-[10px] font-black uppercase text-[#B45309]">
+                                                                    {activeDay.leaveInfo?.isHalfDay
+                                                                        ? `Leave · ${activeDay.leaveInfo.halfDayType === 'first_half' ? '1st Half' : '2nd Half'}`
+                                                                        : 'Approved Leave'}
+                                                                </Text>
+                                                            </View>
+                                                        ) : null}
+                                                    </View>
+
+                                                    <View className="flex-row justify-between rounded-2xl border border-slate-100 bg-slate-50 p-3.5">
+                                                        <View className="flex-1">
+                                                            <Text className="text-[9px] font-bold uppercase text-slate-400">In</Text>
+                                                            <Text className="mt-0.5 text-sm font-black text-[#0A2144]">
+                                                                {activeIn ? formatTimeIST(activeIn) : '—'}
+                                                            </Text>
+                                                        </View>
+                                                        <View className="flex-1 items-center">
+                                                            <Text className="text-[9px] font-bold uppercase text-slate-400">Out</Text>
+                                                            <Text className="mt-0.5 text-sm font-black text-[#0A2144]">
+                                                                {activeOut ? formatTimeIST(activeOut) : '—'}
+                                                            </Text>
+                                                        </View>
+                                                        <View className="flex-1 items-end">
+                                                            <Text className="text-[9px] font-bold uppercase text-slate-400">Hours</Text>
+                                                            <Text className="mt-0.5 text-sm font-black text-[#1D63ED]">
+                                                                {formatWorkedHours(activeHours)}
+                                                            </Text>
+                                                        </View>
+                                                    </View>
+
+                                                    <View className="mt-3 flex-row justify-between px-1">
+                                                        <Text className="text-xs font-semibold text-slate-500">
+                                                            Late in: {formatLateEarly(activeDay?.lateInMinutes ?? undefined)}
+                                                        </Text>
+                                                        <Text className="text-xs font-semibold text-slate-500">
+                                                            Early out: {formatLateEarly(activeDay?.earlyOutMinutes ?? undefined)}
+                                                        </Text>
+                                                    </View>
+
+                                                    {(() => {
+                                                        const dayOds = myODs.filter((o) => dateInRecordRange(activeKey, o.fromDate, o.toDate));
+                                                        const dayLeaves = myLeaves.filter((l) => dateInRecordRange(activeKey, l.fromDate, l.toDate));
+                                                        if (dayOds.length === 0 && dayLeaves.length === 0 && !activeDay?.hasOD && !activeDay?.hasLeave) {
+                                                            return null;
                                                         }
-                                                        strokeWidth={2.5}
-                                                    />
-                                                </View>
-                                                <View className="ml-5 flex-1">
-                                                    <Text className="text-base font-black tracking-tight text-neutral-900">
-                                                        {log.label}
-                                                    </Text>
-                                                    <Text className="text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                                                        {log.status}
-                                                    </Text>
-                                                </View>
-                                                <View className="items-end rounded-2xl border border-neutral-100 bg-neutral-50 px-4 py-2">
-                                                    <Text className="text-xs font-black text-neutral-900">
-                                                        {log.inStr ? formatTimeIST(log.inStr) : '—'} —{' '}
-                                                        {log.outStr ? formatTimeIST(log.outStr) : '—'}
-                                                    </Text>
-                                                </View>
-                                            </MotiView>
-                                        );
-                                    })
-                                )}
-                            </View>
+                                                        return (
+                                                            <View className="mt-3 border-t border-slate-100 pt-3">
+                                                                {dayOds.map((od, i) => (
+                                                                    <View key={od._id || `od-${i}`} className="mb-2 rounded-2xl border border-blue-200 bg-[#EFF6FF] p-3">
+                                                                        <View className="flex-row items-center justify-between">
+                                                                            <Text className="text-[10px] font-black uppercase text-[#0A2144]">
+                                                                                OD · {(od.odType_extended || od.odType || 'On Duty').replace(/_/g, ' ')}
+                                                                            </Text>
+                                                                            <Text className="text-[10px] font-bold uppercase text-[#1D63ED]">
+                                                                                {(od.status || 'approved').replace(/_/g, ' ')}
+                                                                            </Text>
+                                                                        </View>
+                                                                        {od.isHalfDay ? (
+                                                                            <Text className="mt-1 text-xs font-bold text-[#0A2144]">
+                                                                                {od.halfDayType === 'first_half' ? 'First half' : 'Second half'}
+                                                                            </Text>
+                                                                        ) : od.odStartTime || od.odEndTime ? (
+                                                                            <Text className="mt-1 text-xs font-bold text-[#0A2144]">
+                                                                                {od.odStartTime || '—'} → {od.odEndTime || '—'}
+                                                                                {od.durationHours ? ` (${od.durationHours}h)` : ''}
+                                                                            </Text>
+                                                                        ) : null}
+                                                                        {od.placeVisited ? (
+                                                                            <Text className="mt-1 text-xs font-medium text-slate-600">
+                                                                                Place: {od.placeVisited}
+                                                                            </Text>
+                                                                        ) : null}
+                                                                        {od.purpose ? (
+                                                                            <Text className="mt-1 text-xs text-slate-600" numberOfLines={3}>
+                                                                                {od.purpose}
+                                                                            </Text>
+                                                                        ) : null}
+                                                                    </View>
+                                                                ))}
+                                                                {dayLeaves.map((lv, i) => (
+                                                                    <View key={lv._id || `lv-${i}`} className="mb-2 rounded-2xl border border-amber-100 bg-[#FFFBEB] p-3">
+                                                                        <View className="flex-row items-center justify-between">
+                                                                            <Text className="text-[10px] font-black uppercase text-[#B45309]">
+                                                                                Leave · {(lv.leaveType || 'Leave').replace(/_/g, ' ')}
+                                                                            </Text>
+                                                                            <Text className="text-[10px] font-bold uppercase text-[#92400E]">
+                                                                                {(lv.status || 'approved').replace(/_/g, ' ')}
+                                                                            </Text>
+                                                                        </View>
+                                                                        {lv.isHalfDay ? (
+                                                                            <Text className="mt-1 text-xs font-bold text-[#0A2144]">
+                                                                                {lv.halfDayType === 'first_half' ? 'First half' : 'Second half'}
+                                                                            </Text>
+                                                                        ) : lv.numberOfDays ? (
+                                                                            <Text className="mt-1 text-xs font-bold text-[#0A2144]">
+                                                                                {lv.numberOfDays} {lv.numberOfDays === 1 ? 'day' : 'days'}
+                                                                            </Text>
+                                                                        ) : null}
+                                                                        {lv.purpose ? (
+                                                                            <Text className="mt-1 text-xs text-slate-600" numberOfLines={3}>
+                                                                                {lv.purpose}
+                                                                            </Text>
+                                                                        ) : null}
+                                                                    </View>
+                                                                ))}
+                                                            </View>
+                                                        );
+                                                    })()}
+                                                </TouchableOpacity>
+                                            </TouchableOpacity>
+                                        </Modal>
+                                    </View>
+                                );
+                            })()}
                         </>
                     )}
                 </ScrollView>

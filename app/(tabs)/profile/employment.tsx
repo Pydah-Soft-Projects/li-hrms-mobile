@@ -4,7 +4,7 @@ import { ProfileEmploymentSection } from '../../../src/features/profile/ProfileE
 export default function ProfileEmploymentScreen() {
     return (
         <ScrollView
-            className="flex-1 bg-white px-8 py-4"
+            className="flex-1 bg-white px-4 py-4"
             contentContainerStyle={{ paddingBottom: 48 }}
             showsVerticalScrollIndicator={false}
         >

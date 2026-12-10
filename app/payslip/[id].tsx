@@ -161,7 +161,7 @@ export default function PayslipDetailScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 <View className="flex-row items-center px-4 pt-2">
                     <TouchableOpacity
@@ -197,7 +197,7 @@ export default function PayslipDetailScreen() {
                 ) : (
                     <ScrollView className="flex-1 px-6 pt-4" showsVerticalScrollIndicator={false}>
                         <View className="mb-4 overflow-hidden rounded-3xl border-2 border-emerald-100 bg-white">
-                            <LinearGradient colors={['#ECFDF5', '#FFFFFF']} className="px-5 py-6">
+                            <LinearGradient colors={['#E6FAF7', '#FFFFFF']} className="px-5 py-6">
                                 <Text className="text-center text-[10px] font-semibold uppercase tracking-[0.35em] text-emerald-800">
                                     Confidential
                                 </Text>

@@ -8,13 +8,14 @@ import {
     ScrollView,
     Alert,
     ActivityIndicator,
+    Image,
+    ImageBackground,
 } from 'react-native';
 import { router, useRootNavigationState, usePathname } from 'expo-router';
-import { Check, Lock, ChevronRight, Fingerprint, UserRound } from 'lucide-react-native';
-import { MotiView, MotiText } from 'moti';
+import { Check, Lock, UserRound, Eye, EyeOff } from 'lucide-react-native';
+import { MotiView } from 'moti';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState, useEffect } from 'react';
 import * as Location from 'expo-location';
 import { useAuthStore } from '../../src/store/useAuthStore';
@@ -49,6 +50,7 @@ export default function LoginScreenContent() {
 
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [isIdentifierFocused, setIsIdentifierFocused] = useState(false);
     const [isPasswordFocused, setIsPasswordFocused] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
@@ -76,7 +78,7 @@ export default function LoginScreenContent() {
     if (isAuthenticated) {
         return (
             <View className="flex-1 items-center justify-center bg-white">
-                <ActivityIndicator size="large" color="#10B981" />
+                <ActivityIndicator size="large" color="#0DB8A0" />
             </View>
         );
     }
@@ -142,168 +144,144 @@ export default function LoginScreenContent() {
     };
 
     return (
-        <View className="flex-1 bg-white">
+        <ImageBackground
+            source={require('../../assets/login-bg.jpg')}
+            resizeMode="cover"
+            className="flex-1 bg-[#F8FAFC]"
+        >
             <StatusBar style="dark" />
 
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
-
-            <MotiView
-                animate={{
-                    scale: [1, 1.1, 1],
-                    opacity: [0.03, 0.05, 0.03],
-                }}
-                transition={{ duration: 8000, loop: true, type: 'timing' }}
-                className="absolute top-[-100] right-[-100] h-[500] w-[500] rounded-full bg-emerald-400"
-            />
-
             <SafeAreaView className="flex-1">
-                <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-                    <KeyboardAvoidingView
-                        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                        className="flex-1 justify-center px-8"
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                    className="flex-1"
+                >
+                    <ScrollView
+                        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}
+                        className="px-6 py-8"
                     >
                         <MotiView
-                            from={{ opacity: 0, translateY: 30 }}
+                            from={{ opacity: 0, translateY: 20 }}
                             animate={{ opacity: 1, translateY: 0 }}
-                            transition={{ type: 'spring', damping: 15 }}
-                            className="mb-14"
+                            transition={{ type: 'timing', duration: 400 }}
+                            className="items-center"
                         >
-                            <View className="mb-4 flex-row items-center">
-                                <View className="green-bar mr-3 h-1 w-10 rounded-full bg-primary" />
-                                <Text className="text-xs font-bold uppercase tracking-[4px] text-primary">Enterprise Portal</Text>
+                            {/* Top HRMS badge */}
+                            <View className="mb-5 rounded-full bg-[#0A2144] px-6 py-1.5">
+                                <Text className="text-sm font-extrabold tracking-widest text-white">HRMS</Text>
                             </View>
-                            <Text className="text-5xl font-black leading-[55px] tracking-tight text-neutral-900">
-                                Sign<Text className="text-primary">.</Text>In
+
+                            {/* Centered Campo logo */}
+                            <View className="mb-3 items-center justify-center">
+                                <Image
+                                    source={require('../../assets/campo-logo.png')}
+                                    resizeMode="contain"
+                                    style={{ width: 175, height: 56 }}
+                                />
+                            </View>
+
+                            <Text className="max-w-[280px] text-center text-sm leading-5 text-slate-500">
+                                Your workforce hub for employees, attendance, payroll and more.
                             </Text>
-                            <Text className="mt-3 text-lg font-medium tracking-wide text-neutral-400">Access your workspace account</Text>
                         </MotiView>
 
-                        <View className="space-y-6">
-                            <MotiView
-                                animate={{
-                                    scale: isIdentifierFocused ? 1.02 : 1,
-                                }}
-                                className="h-20 flex-row items-center rounded-3xl border-2 border-[#F1F5F9] bg-white px-6 shadow-sm shadow-neutral-200"
-                                style={{ borderColor: isIdentifierFocused ? '#10B981' : '#F1F5F9' }}
+                        {/* Form */}
+                        <View className="mt-8">
+                            <View
+                                className="h-14 flex-row items-center rounded-full border bg-white px-5"
+                                style={{ borderColor: isIdentifierFocused ? '#0DB8A0' : '#CBD5E1' }}
                             >
-                                <UserRound size={22} color={isIdentifierFocused ? '#10B981' : '#94A6B8'} strokeWidth={2.5} />
-                                <View className="ml-4 flex-1">
-                                    {(isIdentifierFocused || identifier.length > 0) && (
-                                        <MotiText
-                                            from={{ opacity: 0, translateY: 5 }}
-                                            animate={{ opacity: 1, translateY: 0 }}
-                                            className="mb-1 text-[10px] font-black uppercase tracking-widest text-primary"
-                                        >
-                                            Username / Employee No / Email
-                                        </MotiText>
-                                    )}
-                                    <TextInput
-                                        placeholder={!isIdentifierFocused ? 'Username / Employee No / Email' : ''}
-                                        value={identifier}
-                                        onChangeText={setIdentifier}
-                                        onFocus={() => setIsIdentifierFocused(true)}
-                                        onBlur={() => setIsIdentifierFocused(false)}
-                                        className="p-0 text-lg font-bold text-neutral-900"
-                                        placeholderTextColor="#CBD5E1"
-                                        autoCapitalize="none"
-                                    />
-                                </View>
-                            </MotiView>
+                                <UserRound size={20} color={isIdentifierFocused ? '#0DB8A0' : '#64748B'} strokeWidth={2} />
+                                <TextInput
+                                    placeholder="Employee ID / Email"
+                                    value={identifier}
+                                    onChangeText={setIdentifier}
+                                    onFocus={() => setIsIdentifierFocused(true)}
+                                    onBlur={() => setIsIdentifierFocused(false)}
+                                    className="ml-3 flex-1 text-[15px] font-medium text-[#0A2144]"
+                                    style={{ height: 48, paddingVertical: 0, textAlignVertical: 'center', includeFontPadding: false }}
+                                    placeholderTextColor="#94A3B8"
+                                    autoCapitalize="none"
+                                    returnKeyType="next"
+                                />
+                            </View>
 
-                            <MotiView
-                                animate={{
-                                    scale: isPasswordFocused ? 1.02 : 1,
-                                }}
-                                className="mt-5 h-20 flex-row items-center rounded-3xl border-2 border-[#F1F5F9] bg-white px-6 shadow-sm shadow-neutral-200"
-                                style={{ borderColor: isPasswordFocused ? '#10B981' : '#F1F5F9' }}
+                            <View
+                                className="mt-4 h-14 flex-row items-center rounded-full border bg-white px-5"
+                                style={{ borderColor: isPasswordFocused ? '#0DB8A0' : '#CBD5E1' }}
                             >
-                                <Lock size={22} color={isPasswordFocused ? '#10B981' : '#94A6B8'} strokeWidth={2.5} />
-                                <View className="ml-4 flex-1">
-                                    {(isPasswordFocused || password.length > 0) && (
-                                        <MotiText
-                                            from={{ opacity: 0, translateY: 5 }}
-                                            animate={{ opacity: 1, translateY: 0 }}
-                                            className="mb-1 text-[10px] font-black uppercase tracking-widest text-primary"
-                                        >
-                                            Secure Password
-                                        </MotiText>
+                                <Lock size={20} color={isPasswordFocused ? '#0DB8A0' : '#64748B'} strokeWidth={2} />
+                                <TextInput
+                                    placeholder="Password"
+                                    value={password}
+                                    onChangeText={setPassword}
+                                    onFocus={() => setIsPasswordFocused(true)}
+                                    onBlur={() => setIsPasswordFocused(false)}
+                                    secureTextEntry={!showPassword}
+                                    className="ml-3 flex-1 text-[15px] font-medium text-[#0A2144]"
+                                    style={{ height: 48, paddingVertical: 0, textAlignVertical: 'center', includeFontPadding: false }}
+                                    placeholderTextColor="#94A3B8"
+                                    returnKeyType="done"
+                                    onSubmitEditing={handleLogin}
+                                />
+                                <TouchableOpacity
+                                    onPress={() => setShowPassword((prev) => !prev)}
+                                    activeOpacity={0.7}
+                                    hitSlop={8}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                                    className="ml-2 p-1"
+                                >
+                                    {showPassword ? (
+                                        <EyeOff size={20} color={isPasswordFocused ? '#0DB8A0' : '#64748B'} strokeWidth={2} />
+                                    ) : (
+                                        <Eye size={20} color={isPasswordFocused ? '#0DB8A0' : '#64748B'} strokeWidth={2} />
                                     )}
-                                    <TextInput
-                                        placeholder={!isPasswordFocused ? 'Password' : ''}
-                                        value={password}
-                                        onChangeText={setPassword}
-                                        onFocus={() => setIsPasswordFocused(true)}
-                                        onBlur={() => setIsPasswordFocused(false)}
-                                        secureTextEntry
-                                        className="p-0 text-lg font-bold text-neutral-900"
-                                        placeholderTextColor="#CBD5E1"
-                                    />
-                                </View>
-                            </MotiView>
+                                </TouchableOpacity>
+                            </View>
 
-                            <View className="mt-4 flex-row items-center justify-between px-2">
+                            <View className="mt-3 flex-row items-center justify-between px-1">
                                 <TouchableOpacity
                                     onPress={() => setRememberMe((value) => !value)}
                                     activeOpacity={0.85}
                                     className="flex-row items-center"
                                 >
                                     <View
-                                        className={`mr-2 h-5 w-5 items-center justify-center rounded-md border ${
-                                            rememberMe ? 'border-emerald-500 bg-emerald-500' : 'border-neutral-300 bg-white'
+                                        className={`mr-2 h-4 w-4 items-center justify-center rounded border ${
+                                            rememberMe ? 'border-[#0DB8A0] bg-[#0DB8A0]' : 'border-slate-300 bg-white'
                                         }`}
                                     >
-                                        {rememberMe ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+                                        {rememberMe ? <Check size={12} color="#FFFFFF" strokeWidth={3} /> : null}
                                     </View>
-                                    <Text className="text-xs font-bold uppercase tracking-widest text-neutral-500">Remember me</Text>
+                                    <Text className="text-xs font-medium text-slate-600">Remember me</Text>
                                 </TouchableOpacity>
-                                <TouchableOpacity className="px-2">
-                                    <Text className="text-xs font-bold uppercase tracking-widest text-neutral-400">Recovery Access?</Text>
+
+                                <TouchableOpacity
+                                    activeOpacity={0.7}
+                                    onPress={() => Alert.alert('Forgot Password', 'Please contact your HR administrator to reset your password.')}
+                                >
+                                    <Text className="text-xs font-semibold text-[#0A2144]">Forgot Password?</Text>
                                 </TouchableOpacity>
                             </View>
 
                             <TouchableOpacity
                                 onPress={handleLogin}
-                                activeOpacity={0.9}
+                                activeOpacity={0.88}
                                 disabled={loading}
-                                className={`mt-8 ${loading ? 'opacity-70' : ''}`}
+                                className={`mt-6 h-14 items-center justify-center rounded-full bg-[#0A2144] ${loading ? 'opacity-70' : ''}`}
                             >
-                                <LinearGradient
-                                    colors={['#10B981', '#059669']}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 0 }}
-                                    className="h-20 flex-row items-center justify-center rounded-3xl shadow-2xl shadow-emerald-500/40"
-                                >
-                                    {loading ? (
-                                        <ActivityIndicator color="white" size="small" />
-                                    ) : (
-                                        <>
-                                            <Text className="mr-2 text-xl font-black uppercase tracking-widest text-white">Login to Account</Text>
-                                            <ChevronRight size={24} color="white" strokeWidth={3} />
-                                        </>
-                                    )}
-                                </LinearGradient>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity className="mt-6 items-center">
-                                <View className="h-16 w-16 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50">
-                                    <Fingerprint size={28} color="#10B981" />
-                                </View>
-                                <Text className="mt-2 text-[10px] font-bold uppercase tracking-widest text-neutral-400">Biometric Sign-in</Text>
+                                {loading ? (
+                                    <ActivityIndicator color="#FFFFFF" size="small" />
+                                ) : (
+                                    <Text className="text-base font-bold tracking-wide text-white">Sign In</Text>
+                                )}
                             </TouchableOpacity>
                         </View>
-
-                        <MotiView from={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 800 }} className="mt-16 items-center">
-                            <View className="w-full items-center rounded-[32px] border border-neutral-100 bg-neutral-50 p-6">
-                                <Text className="mb-1 text-xs font-bold uppercase tracking-tighter text-neutral-500">Authorization required</Text>
-                                <Text className="px-4 text-center text-[11px] leading-5 text-neutral-400">
-                                    To ensure workplace security, please contact your{' '}
-                                    <Text className="font-black text-primary">Department Admin</Text> for official system credentials.
-                                </Text>
-                            </View>
-                        </MotiView>
-                    </KeyboardAvoidingView>
-                </ScrollView>
+                    </ScrollView>
+                </KeyboardAvoidingView>
             </SafeAreaView>
-        </View>
+        </ImageBackground>
     );
 }

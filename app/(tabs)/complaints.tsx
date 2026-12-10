@@ -245,7 +245,7 @@ export default function ComplaintsScreen() {
             
             <SafeAreaView className="flex-1 pb-4" edges={['top', 'left', 'right']}>
                 {/* Header */}
-                <View className="px-6 py-4 flex-row items-center justify-between border-b border-neutral-100 bg-white/70">
+                <View className="px-4 py-4 flex-row items-center justify-between border-b border-neutral-100 bg-white/70">
                     <View className="flex-row items-center">
                         <TouchableOpacity 
                             onPress={() => router.replace('/(tabs)')}
@@ -269,7 +269,7 @@ export default function ComplaintsScreen() {
 
                 {/* Scope Selection Tabs for Managers / HR / Admins */}
                 {isManager && (
-                    <View className="px-6 mt-4">
+                    <View className="px-4 mt-4">
                         <View className="flex-row rounded-2xl bg-neutral-100 p-1">
                             <TouchableOpacity
                                 onPress={() => { setScopeMode('team'); setSelectedCategory(null); }}
@@ -328,7 +328,7 @@ export default function ComplaintsScreen() {
 
                 {/* History Employee Selection */}
                 {scopeMode === 'history' && (
-                    <View className="px-6 mt-4">
+                    <View className="px-4 mt-4">
                         <SearchableEmployeeSelect
                             label="Filter Employee History"
                             selectedEmpNo={selectedHistoryEmployee?.emp_no || ''}
@@ -339,7 +339,7 @@ export default function ComplaintsScreen() {
                 )}
 
                 {/* Search Bar - Full Width */}
-                <View className="px-6 mt-4">
+                <View className="px-4 mt-4">
                     <View className="flex-row items-center bg-white rounded-2xl border-2 border-neutral-100 px-4 py-2.5">
                         <Search size={18} color="#94A3B8" />
                         <TextInput
@@ -459,7 +459,7 @@ export default function ComplaintsScreen() {
 
                 {/* History placeholder */}
                 {scopeMode === 'history' && !selectedHistoryEmployee && (
-                    <View className="flex-1 px-6 items-center justify-center py-20">
+                    <View className="flex-1 px-4 items-center justify-center py-20">
                         <Users size={48} color="#CBD5E1" strokeWidth={1.5} />
                         <Text className="mt-4 text-sm font-black text-neutral-400 uppercase tracking-widest text-center">
                             Select an employee
@@ -473,7 +473,7 @@ export default function ComplaintsScreen() {
                 {/* Complaint List Display */}
                 {!(scopeMode === 'history' && !selectedHistoryEmployee) && (
                     <ScrollView
-                        className="flex-1 px-6 mt-4"
+                        className="flex-1 px-4 mt-4"
                         showsVerticalScrollIndicator={false}
                         refreshControl={
                             <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadData(); }} />

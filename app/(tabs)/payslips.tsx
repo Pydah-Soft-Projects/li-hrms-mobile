@@ -201,20 +201,20 @@ export default function PayslipsScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 {!canViewModule ? (
-                    <View className="flex-1 items-center justify-center px-8">
+                    <View className="flex-1 items-center justify-center px-4">
                         <Text className="text-center font-semibold text-neutral-700">
                             You do not have access to Payslips.
                         </Text>
                     </View>
                 ) : (
                     <ScrollView
-                        className="flex-1 px-6 pt-6"
+                        className="flex-1 px-4 pt-3"
                         showsVerticalScrollIndicator={false}
                         refreshControl={
-                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" />
+                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0DB8A0" />
                         }
                     >
                         <View className="mb-6">
@@ -224,7 +224,7 @@ export default function PayslipsScreen() {
                                     Payroll
                                 </Text>
                             </View>
-                            <Text className="text-3xl font-black tracking-tight text-neutral-900">
+                            <Text className="text-2xl font-black tracking-tight text-neutral-900">
                                 Payslip<Text className="text-primary">.</Text>s
                             </Text>
                             <Text className="mt-1 text-sm font-medium text-neutral-500">{headerSubtitle}</Text>
@@ -307,7 +307,7 @@ export default function PayslipsScreen() {
                                 <SkeletonCard />
                             </>
                         ) : filteredRows.length === 0 ? (
-                            <View className="mb-24 items-center rounded-3xl border border-neutral-100 bg-white px-6 py-12">
+                            <View className="mb-24 items-center rounded-3xl border border-neutral-100 bg-white px-4 py-12">
                                 <Receipt size={40} color="#CBD5E1" strokeWidth={1.5} />
                                 <Text className="mt-4 text-center text-sm font-semibold text-neutral-700">
                                     {isSelfView
@@ -383,7 +383,7 @@ export default function PayslipsScreen() {
                                                 <Text className="text-[10px] font-bold uppercase tracking-wider text-primary">
                                                     View payslip
                                                 </Text>
-                                                <ChevronRight size={16} color="#10B981" strokeWidth={2.5} />
+                                                <ChevronRight size={16} color="#0DB8A0" strokeWidth={2.5} />
                                             </View>
                                         </TouchableOpacity>
                                     );
@@ -396,7 +396,7 @@ export default function PayslipsScreen() {
                                         className="mb-24 items-center rounded-2xl border-2 border-neutral-100 bg-white py-4"
                                     >
                                         {loadingMore ? (
-                                            <ActivityIndicator color="#10B981" />
+                                            <ActivityIndicator color="#0DB8A0" />
                                         ) : (
                                             <Text className="text-xs font-black uppercase tracking-widest text-primary">
                                                 Load older payslips

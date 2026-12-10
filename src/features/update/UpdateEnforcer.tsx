@@ -115,10 +115,10 @@ export function UpdateEnforcer() {
             <Modal visible={state.visible} transparent animationType="fade" onRequestClose={onLater}>
                 <View className="flex-1 items-center justify-center bg-black/45 px-6">
                     <View className="w-full max-w-md overflow-hidden rounded-3xl border border-emerald-100 bg-white">
-                        <LinearGradient colors={['#ECFDF5', '#FFFFFF']} className="px-6 pb-5 pt-6">
+                        <LinearGradient colors={['#E6FAF7', '#FFFFFF']} className="px-6 pb-5 pt-6">
                             <View className="mb-4 flex-row items-center">
                                 <View className="mr-3 rounded-2xl bg-emerald-100 p-3">
-                                    <Download size={20} color="#059669" strokeWidth={2.6} />
+                                    <Download size={20} color="#099480" strokeWidth={2.6} />
                                 </View>
                                 <View className="flex-1">
                                     <Text className="text-lg font-black text-neutral-900">New update available</Text>
@@ -174,10 +174,10 @@ export function UpdateEnforcer() {
             >
                 <View className="flex-1 items-center justify-center bg-black/45 px-6">
                     <View className="w-full max-w-md overflow-hidden rounded-3xl border border-emerald-100 bg-white">
-                        <LinearGradient colors={['#F0FDF4', '#FFFFFF']} className="px-6 pb-5 pt-6">
+                        <LinearGradient colors={['#E6FAF7', '#FFFFFF']} className="px-6 pb-5 pt-6">
                             <View className="flex-row items-center">
                                 <View className="mr-3 rounded-2xl bg-emerald-100 p-3">
-                                    <Sparkles size={20} color="#059669" strokeWidth={2.5} />
+                                    <Sparkles size={20} color="#099480" strokeWidth={2.5} />
                                 </View>
                                 <View className="flex-1">
                                     <Text className="text-lg font-black text-neutral-900">What&apos;s new</Text>
@@ -197,7 +197,7 @@ export function UpdateEnforcer() {
                                     >
                                         <CheckCircle2
                                             size={16}
-                                            color="#059669"
+                                            color="#099480"
                                             strokeWidth={2.5}
                                             style={{ marginTop: 1, marginRight: 8 }}
                                         />

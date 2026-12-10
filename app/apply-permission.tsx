@@ -228,9 +228,9 @@ export default function ApplyPermissionScreen() {
         <ApplyWriteGate allowed={allowed} moduleLabel="apply permission">
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
-                <View className="flex-row items-center px-6 pb-4 pt-2">
+                <View className="flex-row items-center px-4 pb-4 pt-2">
                     <TouchableOpacity
                         onPress={() => router.back()}
                         className="mr-3 h-12 w-12 items-center justify-center rounded-2xl border-2 border-neutral-100 bg-white"
@@ -243,7 +243,7 @@ export default function ApplyPermissionScreen() {
                     </View>
                 </View>
 
-                <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">
+                <ScrollView className="flex-1 px-4" keyboardShouldPersistTaps="handled">
                     <Text className="mb-2 text-[10px] font-black uppercase tracking-widest text-neutral-400">Employee number</Text>
                     <TextInput
                         value={empNo}
