@@ -18,7 +18,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { api, ApiEnvelope } from '../../src/api/client';
 import { useAuthStore } from '../../src/store/useAuthStore';
 import { formatDateRangeIST } from '../../src/utils/dateIST';
-import { canActionLeaves, canApplyLeaves, canViewLeavesModule, canViewTeamLeaves, isManagementRole, permissionDebugSummary } from '../../src/lib/permissions';
+import { canActionLeaves, canApplyLeaves, canViewLeavesModule, canViewTeamLeaves, isManagementRole } from '../../src/lib/permissions';
 import { canCurrentUserActOnLeaveLikeItem } from '../../src/utils/workflowPermissions';
 import { SkeletonCard } from '../../src/components/Skeleton';
 import {
@@ -311,63 +311,58 @@ export default function LeavesScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 {!canViewModule ? (
-                    <View className="flex-1 items-center justify-center px-8">
+                    <View className="flex-1 items-center justify-center px-4">
                         <Text className="text-neutral-700 text-center font-semibold">You do not have access to Leaves module.</Text>
                     </View>
                 ) : (
                 <ScrollView
-                    className="flex-1 px-6 pt-6"
+                    className="flex-1 px-4 pt-3"
                     showsVerticalScrollIndicator={false}
-                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" />}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0DB8A0" />}
                 >
-                    <View className="flex-row justify-between items-start mb-6">
+                    <View className="mb-3 flex-row items-center justify-between">
                         <View className="flex-1 pr-3">
-                            <View className="flex-row items-center mb-1">
-                                <View className="w-8 h-1 bg-primary rounded-full mr-2" />
-                                <Text className="text-neutral-400 font-bold tracking-widest text-[10px] uppercase">Leave & OD</Text>
+                            <View className="mb-1 flex-row items-center">
+                                <View className="mr-2 h-1 w-6 rounded-full bg-[#1D63ED]" />
+                                <Text className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Leave &amp; OD</Text>
                             </View>
-                            <Text className="text-neutral-900 text-3xl font-black tracking-tight">
-                                Time<Text className="text-primary">.</Text>Off
+                            <Text className="text-2xl font-black tracking-tight text-[#0A2144]">
+                                Leaves &amp; OD
                             </Text>
-                            <Text className="text-neutral-500 text-sm font-medium mt-1">Apply, track status, view approval steps.</Text>
-                            {__DEV__ ? (
-                                <Text className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-neutral-400">
-                                    {permissionDebugSummary(user)}
-                                </Text>
-                            ) : null}
+                            <Text className="mt-0.5 text-[11px] font-semibold text-slate-500">Apply, track status, view approval steps.</Text>
                         </View>
                         <TouchableOpacity
                             onPress={() => setActionOpen(true)}
-                            className={`w-14 h-14 bg-primary rounded-2xl items-center justify-center shadow-lg shadow-primary/30 ${!canApply ? 'opacity-40' : ''}`}
+                            className={`h-11 w-11 items-center justify-center rounded-full bg-[#0A2144] shadow-sm ${!canApply ? 'opacity-40' : ''}`}
                             disabled={!canApply}
                         >
-                            <Plus size={28} color="white" strokeWidth={3} />
+                            <Plus size={22} color="white" strokeWidth={2.8} />
                         </TouchableOpacity>
                     </View>
 
-                    <View className="flex-row gap-3 mb-4">
-                        <View className="flex-1 bg-white rounded-[24px] p-4 border-2 border-neutral-50 shadow-sm">
-                            <Text className="text-neutral-400 text-[10px] font-black uppercase tracking-widest mb-1">Leaves pending</Text>
-                            <Text className="text-neutral-900 text-2xl font-black">{scopeMode === 'team' ? teamPendingLeave : pendingLeave}</Text>
+                    <View className="mb-3 flex-row gap-2.5">
+                        <View className="flex-1 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+                            <Text className="mb-0.5 text-[9px] font-black uppercase tracking-widest text-slate-400">Leaves pending</Text>
+                            <Text className="text-xl font-black text-[#0A2144]">{scopeMode === 'team' ? teamPendingLeave : pendingLeave}</Text>
                         </View>
-                        <View className="flex-1 bg-white rounded-[24px] p-4 border-2 border-neutral-50 shadow-sm">
-                            <Text className="text-neutral-400 text-[10px] font-black uppercase tracking-widest mb-1">OD pending</Text>
-                            <Text className="text-neutral-900 text-2xl font-black">{scopeMode === 'team' ? teamPendingOd : pendingOd}</Text>
+                        <View className="flex-1 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+                            <Text className="mb-0.5 text-[9px] font-black uppercase tracking-widest text-slate-400">OD pending</Text>
+                            <Text className="text-xl font-black text-[#0A2144]">{scopeMode === 'team' ? teamPendingOd : pendingOd}</Text>
                         </View>
                     </View>
 
                     {hasTeamView ? (
-                        <View className="flex-row bg-white rounded-2xl border-2 border-neutral-100 p-1 mb-4">
+                        <View className="mb-3 flex-row rounded-2xl border border-slate-100 bg-white p-1 shadow-sm">
                             {(['my', 'team'] as const).map((m) => (
                                 <TouchableOpacity
                                     key={m}
                                     onPress={() => setScopeMode(m)}
-                                    className={`flex-1 py-3 rounded-xl items-center ${scopeMode === m ? 'bg-neutral-900' : ''}`}
+                                    className={`flex-1 items-center rounded-xl py-2.5 ${scopeMode === m ? 'bg-[#0A2144]' : ''}`}
                                 >
-                                    <Text className={`font-black text-xs uppercase tracking-widest ${scopeMode === m ? 'text-white' : 'text-neutral-500'}`}>
+                                    <Text className={`text-[11px] font-black uppercase tracking-wider ${scopeMode === m ? 'text-white' : 'text-slate-500'}`}>
                                         {m === 'my' ? 'My requests' : 'Team inbox'}
                                     </Text>
                                 </TouchableOpacity>
@@ -375,21 +370,21 @@ export default function LeavesScreen() {
                         </View>
                     ) : null}
 
-                    <View className="flex-row bg-white rounded-2xl border-2 border-neutral-100 p-1 mb-4">
+                    <View className="mb-3 flex-row rounded-2xl border border-slate-100 bg-white p-1 shadow-sm">
                         {(['leave', 'od'] as const).map((s) => (
                             <TouchableOpacity
                                 key={s}
                                 onPress={() => setSegment(s)}
-                                className={`flex-1 py-3 rounded-xl items-center ${segment === s ? 'bg-neutral-900' : ''}`}
+                                className={`flex-1 items-center rounded-xl py-2.5 ${segment === s ? 'bg-[#0A2144]' : ''}`}
                             >
                                 {s === 'leave' ? (
-                                    <Text className={`font-black text-xs uppercase tracking-widest ${segment === s ? 'text-white' : 'text-neutral-500'}`}>
+                                    <Text className={`text-[11px] font-black uppercase tracking-wider ${segment === s ? 'text-white' : 'text-slate-500'}`}>
                                         Leaves
                                     </Text>
                                 ) : (
                                     <View className="flex-row items-center gap-1">
-                                        <Briefcase size={14} color={segment === s ? '#fff' : '#64748B'} />
-                                        <Text className={`font-black text-xs uppercase tracking-widest ${segment === s ? 'text-white' : 'text-neutral-500'}`}>
+                                        <Briefcase size={13} color={segment === s ? '#fff' : '#64748B'} />
+                                        <Text className={`text-[11px] font-black uppercase tracking-wider ${segment === s ? 'text-white' : 'text-slate-500'}`}>
                                             On duty
                                         </Text>
                                     </View>
@@ -399,14 +394,14 @@ export default function LeavesScreen() {
                     </View>
 
                     <View className="mb-3 flex-row items-center gap-2">
-                        <View className="flex-1 flex-row items-center rounded-2xl border-2 border-neutral-100 bg-white px-3">
-                            <Search size={16} color="#64748B" />
+                        <View className="flex-1 flex-row items-center rounded-2xl border border-slate-200 bg-white px-3">
+                            <Search size={15} color="#64748B" />
                             <TextInput
                                 value={searchText}
                                 onChangeText={setSearchText}
                                 placeholder="Search employee, type, purpose"
                                 placeholderTextColor="#94A3B8"
-                                className="ml-2 h-11 flex-1 text-sm text-neutral-800"
+                                className="ml-2 h-10 flex-1 text-sm text-[#0A2144]"
                             />
                             {searchText ? (
                                 <TouchableOpacity onPress={() => setSearchText('')} className="p-1">
@@ -416,30 +411,30 @@ export default function LeavesScreen() {
                         </View>
                         <TouchableOpacity
                             onPress={() => setFiltersOpen((v) => !v)}
-                            className={`h-11 w-11 items-center justify-center rounded-2xl border-2 ${
-                                filtersOpen ? 'border-emerald-300 bg-emerald-50' : 'border-neutral-100 bg-white'
+                            className={`h-10 w-10 items-center justify-center rounded-2xl border ${
+                                filtersOpen ? 'border-[#1D63ED] bg-[#EFF6FF]' : 'border-slate-200 bg-white'
                             }`}
                         >
-                            <Funnel size={16} color={filtersOpen ? '#047857' : '#475569'} />
+                            <Funnel size={16} color={filtersOpen ? '#1D63ED' : '#475569'} />
                         </TouchableOpacity>
                     </View>
 
                     {filtersOpen ? (
-                        <View className="mb-4 rounded-2xl border-2 border-neutral-100 bg-white p-3">
-                            <Text className="mb-2 text-[9px] font-black uppercase tracking-wider text-neutral-500">Pay period</Text>
+                        <View className="mb-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+                            <Text className="mb-2 text-[9px] font-black uppercase tracking-wider text-slate-500">Pay period</Text>
                             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-1 mb-3">
                                 <View className="flex-row gap-2 px-1">
                                     {payPeriodOptions.map((option) => (
                                         <TouchableOpacity
                                             key={option.value}
                                             onPress={() => setDateRange(option.range)}
-                                            className={`rounded-full border px-3 py-2 ${
-                                                payPeriodSelectValue === option.value ? 'border-emerald-400 bg-emerald-50' : 'border-neutral-200 bg-neutral-50'
+                                            className={`rounded-full border px-3 py-1.5 ${
+                                                payPeriodSelectValue === option.value ? 'border-[#1D63ED] bg-[#EFF6FF]' : 'border-slate-200 bg-slate-50'
                                             }`}
                                         >
                                             <Text
                                                 className={`text-[10px] font-black uppercase ${
-                                                    payPeriodSelectValue === option.value ? 'text-emerald-800' : 'text-neutral-600'
+                                                    payPeriodSelectValue === option.value ? 'text-[#0A2144]' : 'text-slate-600'
                                                 }`}
                                             >
                                                 {option.label}
@@ -483,15 +478,15 @@ export default function LeavesScreen() {
                         </View>
                     ) : null}
 
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4 -mx-1">
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-1 mb-3">
                         <View className="flex-row gap-2 px-1">
                             {FILTERS.map((f) => (
                                 <TouchableOpacity
                                     key={f}
                                     onPress={() => setFilter(f)}
-                                    className={`px-4 py-2 rounded-full border-2 ${filter === f ? 'bg-emerald-50 border-primary' : 'bg-white border-neutral-100'}`}
+                                    className={`rounded-full border px-3.5 py-1.5 ${filter === f ? 'border-[#1D63ED] bg-[#EFF6FF]' : 'border-slate-200 bg-white'}`}
                                 >
-                                    <Text className={`font-bold text-xs capitalize ${filter === f ? 'text-emerald-900' : 'text-neutral-600'}`}>
+                                    <Text className={`text-xs font-bold capitalize ${filter === f ? 'text-[#0A2144]' : 'text-slate-600'}`}>
                                         {f}
                                     </Text>
                                 </TouchableOpacity>
@@ -509,13 +504,13 @@ export default function LeavesScreen() {
                         <MotiView
                             from={{ opacity: 0, translateY: 12 }}
                             animate={{ opacity: 1, translateY: 0 }}
-                            className="bg-white rounded-[32px] p-10 items-center border-2 border-neutral-50 mb-24"
+                            className="mb-24 items-center rounded-3xl border border-slate-100 bg-white p-7 shadow-sm"
                         >
-                            <View className="bg-emerald-50 w-20 h-20 rounded-[28px] items-center justify-center mb-6 border border-emerald-100">
-                                <Calendar size={40} color="#10B981" strokeWidth={2.5} />
+                            <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl border border-blue-100 bg-[#EFF6FF]">
+                                <Calendar size={28} color="#1D63ED" strokeWidth={2.3} />
                             </View>
-                            <Text className="text-neutral-900 font-black text-xl mb-2">No records</Text>
-                            <Text className="text-neutral-500 text-center font-medium leading-6">
+                            <Text className="mb-1 text-lg font-black text-[#0A2144]">No records</Text>
+                            <Text className="text-center text-xs font-medium leading-5 text-slate-500">
                                 {filter === 'all'
                                     ? `You have no ${segment === 'leave' ? 'leave' : 'on-duty'} applications in this filter.`
                                     : `No ${filter} ${segment === 'leave' ? 'leaves' : 'ODs'} right now.`}

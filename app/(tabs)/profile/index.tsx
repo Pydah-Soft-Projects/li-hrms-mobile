@@ -37,7 +37,7 @@ export default function ProfileIndexScreen() {
     if (loading && !user) {
         return (
             <View className="flex-1 items-center justify-center bg-white">
-                <ActivityIndicator size="large" color="#10B981" />
+                <ActivityIndicator size="large" color="#0DB8A0" />
             </View>
         );
     }
@@ -45,18 +45,18 @@ export default function ProfileIndexScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
 
             <SafeAreaView className="flex-1">
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-                    <ScrollView className="flex-1 px-8 pt-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                        <View className="mb-8 flex-row items-start justify-between">
+                    <ScrollView className="flex-1 px-4 pt-3" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                        <View className="mb-5 flex-row items-start justify-between">
                             <View>
                                 <View className="mb-1 flex-row items-center">
                                     <View className="mr-2 h-1 w-8 rounded-full bg-primary" />
                                     <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">My Account</Text>
                                 </View>
-                                <Text className="text-4xl font-black tracking-tight text-neutral-900">
+                                <Text className="text-2xl font-black tracking-tight text-neutral-900">
                                     Self<Text className="text-primary">.</Text>Care
                                 </Text>
                             </View>
@@ -72,7 +72,7 @@ export default function ProfileIndexScreen() {
                                 activeOpacity={0.85}
                             >
                                 <View className="h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50">
-                                    <Briefcase size={20} color="#059669" strokeWidth={2.5} />
+                                    <Briefcase size={20} color="#099480" strokeWidth={2.5} />
                                 </View>
                                 <Text className="ml-4 flex-1 text-base font-black text-neutral-900">Work & organization</Text>
                                 <ChevronRight size={20} color="#CBD5E1" strokeWidth={2.5} />

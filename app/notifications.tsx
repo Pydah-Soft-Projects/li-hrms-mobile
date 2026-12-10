@@ -96,7 +96,7 @@ export default function NotificationsScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 <View className="flex-row items-center px-6 pb-4 pt-2">
                     <TouchableOpacity
@@ -121,14 +121,14 @@ export default function NotificationsScreen() {
 
                 {loading && items.length === 0 ? (
                     <View className="flex-1 items-center justify-center">
-                        <ActivityIndicator size="large" color="#10B981" />
+                        <ActivityIndicator size="large" color="#0DB8A0" />
                     </View>
                 ) : (
                     <FlatList
                         className="flex-1 px-6"
                         data={items}
                         keyExtractor={(it) => it._id}
-                        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor="#10B981" />}
+                        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor="#0DB8A0" />}
                         ListEmptyComponent={
                             <View className="items-center py-16">
                                 <Text className="text-center text-sm font-bold text-neutral-500">No notifications yet.</Text>

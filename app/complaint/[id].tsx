@@ -428,7 +428,7 @@ export default function ComplaintDetailScreen() {
                                     disabled={actionLoading}
                                     className="flex-1 rounded-2xl bg-emerald-600 py-3.5 flex-row items-center justify-center gap-1.5"
                                     style={{
-                                        shadowColor: '#10B981',
+                                        shadowColor: '#0DB8A0',
                                         shadowOffset: { width: 0, height: 4 },
                                         shadowOpacity: 0.2,
                                         shadowRadius: 6,

@@ -60,7 +60,7 @@ export function HolidayCelebrationModal({
                 <View className="flex-1 items-center justify-center px-6">
                     <Pressable onPress={(e) => e.stopPropagation()} className="w-full max-w-sm overflow-hidden rounded-3xl">
                         <LinearGradient
-                            colors={isHoliday ? ['#FEF3C7', '#FFF7ED', '#FFFFFF'] : ['#D1FAE5', '#ECFDF5', '#FFFFFF']}
+                            colors={isHoliday ? ['#FEF3C7', '#FFF7ED', '#FFFFFF'] : ['#CCFBF1', '#E6FAF7', '#FFFFFF']}
                             className="relative px-6 py-8"
                         >
                             <TouchableOpacity
@@ -75,7 +75,7 @@ export function HolidayCelebrationModal({
                                 <View
                                     className={`rounded-2xl p-3 ${isHoliday ? 'bg-amber-100' : 'bg-emerald-100'}`}
                                 >
-                                    <Sparkles size={28} color={isHoliday ? '#B45309' : '#047857'} strokeWidth={2} />
+                                    <Sparkles size={28} color={isHoliday ? '#B45309' : '#0A2144'} strokeWidth={2} />
                                 </View>
                             </View>
 

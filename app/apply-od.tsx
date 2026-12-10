@@ -520,9 +520,9 @@ export default function ApplyODScreen() {
         <ApplyWriteGate allowed={canApplyLeaves(user)} moduleLabel="apply OD">
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
-                <View className="flex-row items-center px-6 pt-2 pb-4">
+                <View className="flex-row items-center px-4 pt-2 pb-4">
                     <TouchableOpacity
                         onPress={() => router.back()}
                         className="w-12 h-12 rounded-2xl bg-white border-2 border-neutral-100 items-center justify-center mr-3"
@@ -537,10 +537,10 @@ export default function ApplyODScreen() {
 
                 {loading ? (
                     <View className="flex-1 items-center justify-center">
-                        <ActivityIndicator size="large" color="#10B981" />
+                        <ActivityIndicator size="large" color="#0DB8A0" />
                     </View>
                 ) : (
-                    <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">
+                    <ScrollView className="flex-1 px-4" keyboardShouldPersistTaps="handled">
                         <BackgroundReadinessBanner />
                         {isManagementRole(user) && (
                             <SearchableEmployeeSelect
@@ -580,7 +580,7 @@ export default function ApplyODScreen() {
 
                         {checkingApprovedRecords && (
                             <View className="bg-neutral-50 rounded-2xl p-4 my-2 flex-row items-center justify-center">
-                                <ActivityIndicator size="small" color="#10B981" />
+                                <ActivityIndicator size="small" color="#0DB8A0" />
                                 <Text className="text-neutral-400 text-xs font-bold ml-2">Checking date conflicts...</Text>
                             </View>
                         )}
@@ -608,7 +608,7 @@ export default function ApplyODScreen() {
 
                         {/* Holiday / Week-off Indicator */}
                         {checkingHoliday ? (
-                            <ActivityIndicator size="small" color="#10B981" style={{ marginVertical: 8 }} />
+                            <ActivityIndicator size="small" color="#0DB8A0" style={{ marginVertical: 8 }} />
                         ) : holidayInfo?.isHolidayOrWeekOff ? (
                             <View className="p-4 my-2 rounded-2xl bg-indigo-50 border-2 border-indigo-100">
                                 <View className="flex-row items-center gap-1.5 mb-1.5">
@@ -697,7 +697,7 @@ export default function ApplyODScreen() {
                             disabled={locating}
                             className="mb-4 flex-row items-center justify-center rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-4 py-3"
                         >
-                            <MapPin size={20} color="#059669" strokeWidth={2.5} />
+                            <MapPin size={20} color="#099480" strokeWidth={2.5} />
                             <Text className="ml-2 font-black text-emerald-800">
                                 {locating ? 'Getting location…' : 'Capture location (OD IN)'}
                             </Text>
@@ -762,7 +762,7 @@ export default function ApplyODScreen() {
                                 />
                             ) : (
                                 <View className="items-center px-4 py-10">
-                                    <Camera size={32} color="#10B981" />
+                                    <Camera size={32} color="#0DB8A0" />
                                     <Text className="mt-2 text-center text-sm font-bold text-neutral-500">Choose a photo to see preview</Text>
                                 </View>
                             )}
@@ -781,7 +781,7 @@ export default function ApplyODScreen() {
                         <TextInput
                             value={remarks}
                             onChangeText={setRemarks}
-                            className="bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3 text-neutral-900 font-medium mb-8"
+                            className="bg-white rounded-2xl border-2 border-neutral-100 px-4 py-3 text-neutral-900 font-medium mb-5"
                             placeholderTextColor="#94A3B8"
                         />
 

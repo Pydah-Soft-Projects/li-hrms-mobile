@@ -16,7 +16,7 @@ export function ProfileEmploymentSection() {
         <View className="mb-8">
             <View className="mb-4 rounded-[28px] border border-emerald-100/60 bg-emerald-50/40 p-5">
                 <View className="mb-3 flex-row items-center">
-                    <Building2 size={20} color="#059669" />
+                    <Building2 size={20} color="#099480" />
                     <Text className="ml-2 text-sm font-black text-neutral-800">Placement</Text>
                 </View>
                 <View className="flex-row flex-wrap justify-between gap-y-3">

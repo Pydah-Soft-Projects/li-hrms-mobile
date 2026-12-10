@@ -221,17 +221,17 @@ export default function LoansScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 {!canViewModule ? (
-                    <View className="flex-1 items-center justify-center px-8">
+                    <View className="flex-1 items-center justify-center px-4">
                         <Text className="text-neutral-700 text-center font-semibold">You do not have access to Finance module.</Text>
                     </View>
                 ) : (
                 <ScrollView
-                    className="flex-1 px-6 pt-6"
+                    className="flex-1 px-4 pt-3"
                     showsVerticalScrollIndicator={false}
-                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" />}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0DB8A0" />}
                 >
                     <View className="mb-6 flex-row items-start justify-between">
                         <View className="flex-1 pr-3">
@@ -239,7 +239,7 @@ export default function LoansScreen() {
                                 <View className="mr-2 h-1 w-8 rounded-full bg-primary" />
                                 <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Finance</Text>
                             </View>
-                            <Text className="text-3xl font-black tracking-tight text-neutral-900">
+                            <Text className="text-2xl font-black tracking-tight text-neutral-900">
                                 Loans<Text className="text-primary">.</Text>Advances
                             </Text>
                             <Text className="mt-1 text-sm font-medium text-neutral-500">Apply and track your own requests</Text>
@@ -318,7 +318,7 @@ export default function LoansScreen() {
                                     filtersOpen ? 'border-emerald-300 bg-emerald-50' : 'border-neutral-100 bg-white'
                                 }`}
                             >
-                                <Funnel size={16} color={filtersOpen ? '#047857' : '#475569'} />
+                                <Funnel size={16} color={filtersOpen ? '#0A2144' : '#475569'} />
                             </TouchableOpacity>
                         </View>
                     ) : null}
@@ -388,7 +388,7 @@ export default function LoansScreen() {
                     ) : visibleRows.length === 0 ? (
                         <View className="mb-24 items-center rounded-[32px] border-2 border-neutral-50 bg-white p-10">
                             <View className="mb-6 h-20 w-20 items-center justify-center rounded-[28px] border border-emerald-100 bg-emerald-50">
-                                <Banknote size={38} color="#10B981" strokeWidth={2.5} />
+                                <Banknote size={38} color="#0DB8A0" strokeWidth={2.5} />
                             </View>
                             <Text className="mb-2 text-xl font-black text-neutral-900">No records</Text>
                             <Text className="text-center font-medium leading-6 text-neutral-500">

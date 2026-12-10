@@ -7,11 +7,29 @@ module.exports = {
         extend: {
             colors: {
                 primary: {
-                    DEFAULT: "#10B981", // Emerald 500
-                    dark: "#059669",    // Emerald 600
-                    light: "#34D399",   // Emerald 400
-                    50: "#ECFDF5",
-                    100: "#D1FAE5",
+                    DEFAULT: "#0DB8A0", // Campo Teal
+                    dark: "#099480",
+                    light: "#2DD4BF",
+                    50: "#E6FAF7",
+                    100: "#CCFBF1",
+                },
+                navy: {
+                    DEFAULT: "#0A2144", // Campo Navy
+                    dark: "#06152B",
+                    light: "#163A6E",
+                    50: "#EEF2F8",
+                },
+                emerald: {
+                    50: "#E6FAF7",
+                    100: "#CCFBF1",
+                    200: "#99F6E4",
+                    300: "#5EEAD4",
+                    400: "#2DD4BF",
+                    500: "#0DB8A0",
+                    600: "#099480",
+                    700: "#0A2144",
+                    800: "#0A2144",
+                    900: "#06152B",
                 },
                 secondary: {
                     DEFAULT: "#F59E0B",
@@ -35,7 +53,7 @@ module.exports = {
                     800: "#1E293B",
                     900: "#0F172A",
                 },
-                success: "#10B981",
+                success: "#0DB8A0",
                 warning: "#F59E0B",
                 danger: "#EF4444",
                 info: "#3B82F6",

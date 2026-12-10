@@ -117,7 +117,7 @@ export async function startOdLocationTrailBackground(odId: string): Promise<bool
             foregroundService: {
                 notificationTitle: 'On-duty route',
                 notificationBody: 'Recording your location for this on-duty request until OD OUT is submitted.',
-                notificationColor: '#059669',
+                notificationColor: '#099480',
             },
         });
         await markOdTrackingActive(odId);

@@ -273,24 +273,24 @@ export default function EmployeesScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 {!canViewModule ? (
-                    <View className="flex-1 items-center justify-center px-8">
+                    <View className="flex-1 items-center justify-center px-4">
                         <Text className="text-center font-semibold text-neutral-700">You do not have access to Employees module.</Text>
                     </View>
                 ) : (
                     <ScrollView
-                        className="flex-1 px-6 pt-6"
+                        className="flex-1 px-4 pt-3"
                         showsVerticalScrollIndicator={false}
-                        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(currentPage); }} tintColor="#10B981" />}
+                        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(currentPage); }} tintColor="#0DB8A0" />}
                     >
                         <View className="mb-6">
                             <View className="mb-1 flex-row items-center">
                                 <View className="mr-2 h-1 w-8 rounded-full bg-primary" />
                                 <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Directory</Text>
                             </View>
-                            <Text className="text-3xl font-black tracking-tight text-neutral-900">
+                            <Text className="text-2xl font-black tracking-tight text-neutral-900">
                                 Employees<Text className="text-primary">.</Text>List
                             </Text>
                             <Text className="mt-1 text-sm font-medium text-neutral-500">
@@ -345,7 +345,7 @@ export default function EmployeesScreen() {
                         ) : rows.length === 0 ? (
                             <View className="mb-24 items-center rounded-[32px] border-2 border-neutral-50 bg-white p-10">
                                 <View className="mb-6 h-20 w-20 items-center justify-center rounded-[28px] border border-emerald-100 bg-emerald-50">
-                                    <Users size={36} color="#10B981" strokeWidth={2.5} />
+                                    <Users size={36} color="#0DB8A0" strokeWidth={2.5} />
                                 </View>
                                 <Text className="mb-2 text-xl font-black text-neutral-900">No employees</Text>
                                 <Text className="text-center font-medium leading-6 text-neutral-500">

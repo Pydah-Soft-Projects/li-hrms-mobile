@@ -709,7 +709,7 @@ export default function ODDetailScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 <View className="flex-row items-center px-6 pt-2 pb-4">
                     <TouchableOpacity
@@ -1014,7 +1014,7 @@ export default function ODDetailScreen() {
                                                                     onPress={() => openMaps(g.latitude, g.longitude)}
                                                                     className="mt-2 self-start flex-row items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50"
                                                                 >
-                                                                    <ExternalLink size={12} color="#059669" />
+                                                                    <ExternalLink size={12} color="#099480" />
                                                                     <Text className="text-[9px] font-black text-emerald-700 uppercase tracking-wider">Open Maps</Text>
                                                                 </TouchableOpacity>
                                                             </>

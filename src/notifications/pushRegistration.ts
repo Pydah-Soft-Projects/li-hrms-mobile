@@ -50,7 +50,7 @@ export async function ensureNotificationChannels(): Promise<void> {
         name: 'HRMS alerts',
         importance: Notifications.AndroidImportance.DEFAULT,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#10B981',
+        lightColor: '#0DB8A0',
     });
     await Notifications.setNotificationChannelAsync('od-tracking-silent', {
         name: 'On-duty route tracking',

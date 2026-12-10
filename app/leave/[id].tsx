@@ -398,7 +398,7 @@ export default function LeaveDetailScreen() {
     return (
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
                 <View className="flex-row items-center px-6 pt-2 pb-4">
                     <TouchableOpacity
@@ -495,8 +495,8 @@ export default function LeaveDetailScreen() {
                                     <Switch
                                         value={splitMode}
                                         onValueChange={setSplitMode}
-                                        trackColor={{ true: '#A7F3D0' }}
-                                        thumbColor={splitMode ? '#10B981' : '#f4f4f5'}
+                                        trackColor={{ true: '#99F6E4' }}
+                                        thumbColor={splitMode ? '#0DB8A0' : '#f4f4f5'}
                                     />
                                 </View>
 
@@ -564,8 +564,8 @@ export default function LeaveDetailScreen() {
                                                         <Switch
                                                             value={split.isHalfDay}
                                                             onValueChange={() => toggleSplitHalf(idx)}
-                                                            trackColor={{ true: '#A7F3D0' }}
-                                                            thumbColor={split.isHalfDay ? '#10B981' : '#f4f4f5'}
+                                                            trackColor={{ true: '#99F6E4' }}
+                                                            thumbColor={split.isHalfDay ? '#0DB8A0' : '#f4f4f5'}
                                                         />
                                                         {split.isHalfDay && (
                                                             <TouchableOpacity

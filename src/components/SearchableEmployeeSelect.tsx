@@ -171,7 +171,7 @@ export function SearchableEmployeeSelect({ label = 'Select Employee', selectedEm
 
                     {loading && employees.length === 0 ? (
                         <View className="flex-1 items-center justify-center">
-                            <ActivityIndicator size="large" color="#10B981" />
+                            <ActivityIndicator size="large" color="#0DB8A0" />
                         </View>
                     ) : (
                         <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">

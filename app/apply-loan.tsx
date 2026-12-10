@@ -246,9 +246,9 @@ export default function ApplyLoanScreen() {
         <ApplyWriteGate allowed={canApplyLoans(user)} moduleLabel="apply loan or salary advance">
         <View className="flex-1 bg-white">
             <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+            <LinearGradient colors={['#FFFFFE', '#F0FDFA', '#FFFFFF']} className="absolute inset-0" />
             <SafeAreaView className="flex-1">
-                <View className="flex-row items-center px-6 pb-4 pt-2">
+                <View className="flex-row items-center px-4 pb-4 pt-2">
                     <TouchableOpacity
                         onPress={() => router.back()}
                         className="mr-3 h-12 w-12 items-center justify-center rounded-2xl border-2 border-neutral-100 bg-white"
@@ -263,10 +263,10 @@ export default function ApplyLoanScreen() {
 
                 {loading ? (
                     <View className="flex-1 items-center justify-center">
-                        <ActivityIndicator size="large" color="#10B981" />
+                        <ActivityIndicator size="large" color="#0DB8A0" />
                     </View>
                 ) : (
-                    <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">
+                    <ScrollView className="flex-1 px-4" keyboardShouldPersistTaps="handled">
                         <Text className="mb-2 text-[10px] font-black uppercase tracking-widest text-neutral-500">Request type</Text>
                         <View className="mb-4 flex-row gap-3">
                             {(['loan', 'salary_advance'] as const).map((t) => (
@@ -363,7 +363,7 @@ export default function ApplyLoanScreen() {
                             value={remarks}
                             onChangeText={setRemarks}
                             placeholder="Optional remarks"
-                            className="mb-8 rounded-2xl border-2 border-neutral-100 bg-white px-4 py-3 font-medium text-neutral-900"
+                            className="mb-5 rounded-2xl border-2 border-neutral-100 bg-white px-4 py-3 font-medium text-neutral-900"
                             placeholderTextColor="#94A3B8"
                         />
 

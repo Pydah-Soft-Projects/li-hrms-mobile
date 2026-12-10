@@ -267,7 +267,7 @@ export default function ApplyComplaintScreen() {
             
             <SafeAreaView className="flex-1" edges={['top', 'left', 'right']}>
                 {/* Header */}
-                <View className="px-6 py-4 flex-row items-center border-b border-neutral-100 bg-white/70">
+                <View className="px-4 py-4 flex-row items-center border-b border-neutral-100 bg-white/70">
                     <TouchableOpacity
                         onPress={() => router.replace('/complaints')}
                         className="p-2 -ml-2 rounded-full active:bg-neutral-100"
@@ -286,7 +286,7 @@ export default function ApplyComplaintScreen() {
                             <ActivityIndicator size="large" color="#E11D48" />
                         </View>
                     ) : (
-                        <ScrollView className="flex-1 px-6 pt-4" showsVerticalScrollIndicator={false}>
+                        <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
                             
                             {/* Target Employee selection (any user with write access can search & choose any active employee) */}
                             <SearchableEmployeeSelect
@@ -403,7 +403,7 @@ export default function ApplyComplaintScreen() {
                 <Modal visible={typeModal} animationType="slide" transparent>
                     <View className="flex-1 justify-end bg-black/40">
                         <View className="rounded-t-[40px] bg-white max-h-[70%] pb-6">
-                            <View className="px-6 pt-6 pb-4 flex-row items-center justify-between border-b border-neutral-100">
+                            <View className="px-4 pt-3 pb-4 flex-row items-center justify-between border-b border-neutral-100">
                                 <Text className="text-base font-black uppercase tracking-widest text-neutral-900">Select Category</Text>
                                 <TouchableOpacity 
                                     onPress={() => {
@@ -418,7 +418,7 @@ export default function ApplyComplaintScreen() {
                             </View>
 
                              {/* Option to add a category (available to all users) */}
-                             <View className="px-6 py-3 border-b border-neutral-100 bg-neutral-50/50">
+                             <View className="px-4 py-3 border-b border-neutral-100 bg-neutral-50/50">
                                  {showAddCategory ? (
                                      <View className="flex-row items-center gap-2">
                                          <TextInput
@@ -455,7 +455,7 @@ export default function ApplyComplaintScreen() {
                                  )}
                              </View>
                             
-                            <ScrollView className="px-6 py-2">
+                            <ScrollView className="px-4 py-2">
                                 {types.map((t) => {
                                     const isSelected = t.code === complaintType;
                                     return (

@@ -1,7 +1,12 @@
 import '../src/styles/global.css';
+import { cssInterop } from 'nativewind';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router, useSegments } from 'expo-router';
-import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+
+cssInterop(LinearGradient, { className: 'style' });
+import { useEffect, useRef, useState } from 'react';
+import { View, Image, Text } from 'react-native';
+import { MotiView } from 'moti';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -82,15 +87,18 @@ export default function RootLayout() {
     const [loaded] = useFonts({
         // Add custom fonts here if needed
     });
+    const [showAnimatedSplash, setShowAnimatedSplash] = useState(true);
 
     useEffect(() => {
         if (loaded) {
             SplashScreen.hideAsync();
+            const timer = setTimeout(() => setShowAnimatedSplash(false), 1400);
+            return () => clearTimeout(timer);
         }
     }, [loaded]);
 
     if (!loaded) {
-        return <View style={{ flex: 1, backgroundColor: '#ffffff' }} />;
+        return <View style={{ flex: 1, backgroundColor: '#F8FAFC' }} />;
     }
 
     return (
@@ -116,6 +124,65 @@ export default function RootLayout() {
                 <Stack.Screen name="apply-permission" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="background-setup" options={{ animation: 'slide_from_right' }} />
                 </Stack>
+                {showAnimatedSplash ? (
+                    <MotiView
+                        from={{ opacity: 1 }}
+                        animate={{ opacity: 1 }}
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            backgroundColor: '#F8FAFC',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            zIndex: 9999,
+                        }}
+                    >
+                        <MotiView
+                            from={{ opacity: 0, scale: 0.72, translateY: 12 }}
+                            animate={{ opacity: 1, scale: 1, translateY: 0 }}
+                            transition={{ type: 'spring', damping: 14, stiffness: 130 }}
+                            style={{ alignItems: 'center' }}
+                        >
+                            <MotiView
+                                from={{ scale: 0.96 }}
+                                animate={{ scale: 1.04 }}
+                                transition={{ type: 'timing', duration: 650, loop: true }}
+                            >
+                                <Image
+                                    source={require('../assets/campo-logo.png')}
+                                    resizeMode="contain"
+                                    style={{ width: 195, height: 64 }}
+                                />
+                            </MotiView>
+                            <MotiView
+                                from={{ opacity: 0, scaleX: 0.4 }}
+                                animate={{ opacity: 1, scaleX: 1 }}
+                                transition={{ type: 'timing', duration: 500, delay: 200 }}
+                                style={{
+                                    marginTop: 14,
+                                    height: 4,
+                                    width: 64,
+                                    borderRadius: 999,
+                                    backgroundColor: '#0DB8A0',
+                                }}
+                            />
+                            <Text
+                                style={{
+                                    marginTop: 12,
+                                    fontSize: 11,
+                                    fontWeight: '800',
+                                    letterSpacing: 3,
+                                    color: '#0A2144',
+                                }}
+                            >
+                                HRMS
+                            </Text>
+                        </MotiView>
+                    </MotiView>
+                ) : null}
             </NotificationProvider>
         </SafeAreaProvider>
     );

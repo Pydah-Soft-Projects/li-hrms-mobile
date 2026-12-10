@@ -7,6 +7,7 @@ import {
     Linking,
     ActivityIndicator,
     Alert,
+    Image,
 } from 'react-native';
 import { MotiView } from 'moti';
 import {
@@ -168,19 +169,19 @@ function DashboardMetricCard({
     iconBg: string;
 }) {
     return (
-        <View className="mb-4 w-[48%] rounded-2xl border border-neutral-100 bg-white p-4 shadow-sm">
-            <View className="mb-3 flex-row items-start justify-between">
-                <View className="min-w-0 flex-1 pr-2">
-                    <Text className="text-[10px] font-black uppercase tracking-wider text-neutral-400">{title}</Text>
-                    <Text className="mt-1 text-xl font-black text-neutral-900" numberOfLines={1}>
+        <View className="mb-2.5 w-[48.5%] rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+            <View className="mb-1.5 flex-row items-start justify-between">
+                <View className="min-w-0 flex-1 pr-1.5">
+                    <Text className="text-[9px] font-black uppercase tracking-wider text-slate-400">{title}</Text>
+                    <Text className="mt-0.5 text-lg font-black text-[#0A2144]" numberOfLines={1}>
                         {value}
                     </Text>
                 </View>
-                <View className="rounded-xl border border-neutral-100 p-2" style={{ backgroundColor: iconBg }}>
-                    <Icon size={20} color={iconColor} strokeWidth={2.5} />
+                <View className="rounded-xl p-1.5" style={{ backgroundColor: iconBg }}>
+                    <Icon size={16} color={iconColor} strokeWidth={2.3} />
                 </View>
             </View>
-            <Text className="text-[10px] font-medium text-neutral-500" numberOfLines={3}>
+            <Text className="text-[10px] font-medium leading-3.5 text-slate-500" numberOfLines={2}>
                 {description}
             </Text>
         </View>
@@ -378,7 +379,7 @@ export default function DashboardScreen() {
 
     if (loading && !refreshing) {
         return (
-            <View className="flex-1 bg-white px-6 pt-8">
+            <View className="flex-1 bg-white px-4 pt-4">
                 <SkeletonBlock height={14} width="28%" />
                 <SkeletonBlock height={34} width="56%" style={{ marginTop: 10 }} />
                 <SkeletonBlock height={170} style={{ marginTop: 16 }} radius={24} />
@@ -404,9 +405,8 @@ export default function DashboardScreen() {
     const holCount = stats.upcomingHolidays ?? stats.upcomingHolidaysList?.length ?? 0;
 
     return (
-        <View className="flex-1 bg-white">
-            <StatusBar style="dark" />
-            <LinearGradient colors={['#FFFFFE', '#F7FEE7', '#FFFFFF']} className="absolute inset-0" />
+        <View className="flex-1 bg-[#F8FAFC]">
+            <StatusBar style="light" />
             <UpdateEnforcer />
 
             {(isTodayHoliday || isTodayWeekOff) && (
@@ -416,85 +416,98 @@ export default function DashboardScreen() {
                 />
             )}
 
-            <SafeAreaView className="flex-1">
-                <ScrollView
-                    className="flex-1 px-6 pt-5"
-                    showsVerticalScrollIndicator={false}
-                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} />}
-                >
-                    <MotiView from={{ opacity: 0, translateY: -12 }} animate={{ opacity: 1, translateY: 0 }} className="mb-6 flex-row items-start justify-between">
-                        <View className="min-w-0 flex-1 pr-3">
-                            <View className="mb-1 flex-row items-center">
-                                <View className="mr-2 h-1 w-8 rounded-full bg-emerald-500" />
-                                <Text className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">{headerDate}</Text>
-                            </View>
-                            <Text className="text-3xl font-black tracking-tight text-neutral-900" numberOfLines={2}>
-                                Welcome, {user?.name?.split(' ')[0] || 'there'}
-                            </Text>
-                            <Text className="mt-1 text-xs font-medium text-neutral-500">Here&apos;s what&apos;s happening today</Text>
-                        </View>
-                        <MotiView
-                            animate={
-                                notificationUnread > 0
-                                    ? { scale: [1, 1.08, 1, 1.06, 1, 1] }
-                                    : { scale: 1 }
-                            }
-                            transition={
-                                notificationUnread > 0
-                                    ? {
-                                          type: 'timing',
-                                          duration: 1250,
-                                          loop: true,
-                                      }
-                                    : {
-                                          type: 'timing',
-                                          duration: 180,
-                                      }
-                            }
-                        >
-                            <TouchableOpacity
-                                onPress={() => router.push('/notifications')}
-                                className="relative h-14 w-14 items-center justify-center rounded-2xl border border-neutral-100 bg-white shadow-sm"
-                                accessibilityLabel="Open notifications"
-                            >
-                                <MotiView
-                                    animate={
-                                        notificationUnread > 0
-                                            ? {
-                                                  rotate: ['0deg', '8deg', '-8deg', '7deg', '-7deg', '6deg', '-6deg', '0deg'],
-                                              }
-                                            : { rotate: '0deg' }
-                                    }
-                                    transition={
-                                        notificationUnread > 0
-                                            ? {
-                                                  type: 'timing',
-                                                  duration: 260,
-                                                  loop: true,
-                                              }
-                                            : {
-                                                  type: 'timing',
-                                                  duration: 180,
-                                              }
-                                    }
+            <ScrollView
+                className="flex-1"
+                contentContainerStyle={{ paddingBottom: 92 }}
+                showsVerticalScrollIndicator={false}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} tintColor="#FFFFFF" />}
+            >
+                {/* Navy Top Header with generated campus background */}
+                <View className="overflow-hidden rounded-b-[28px] bg-[#0A2144] pb-12">
+                    <Image
+                        source={require('../../assets/dashboard-header-bg.jpg')}
+                        resizeMode="cover"
+                        style={{ position: 'absolute', left: 0, right: 0, bottom: 22, width: '100%', height: 150 }}
+                    />
+                    <SafeAreaView edges={['top']}>
+                        <MotiView from={{ opacity: 0, translateY: -8 }} animate={{ opacity: 1, translateY: 0 }} className="flex-row items-center justify-between px-4 pt-2">
+                            <View className="min-w-0 flex-1 flex-row items-center pr-3">
+                                <TouchableOpacity
+                                    onPress={() => router.push('/(tabs)/profile')}
+                                    activeOpacity={0.85}
+                                    className="mr-3 h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-white/15"
+                                    accessibilityLabel="Open profile"
                                 >
-                                    {notificationUnread > 0 ? (
-                                        <BellRing size={22} color="#0F172A" strokeWidth={2.5} />
+                                    {typeof user?.profilePhoto === 'string' && user.profilePhoto.trim().length > 0 ? (
+                                        <Image
+                                            source={{ uri: user.profilePhoto.trim() }}
+                                            className="h-full w-full"
+                                            resizeMode="cover"
+                                        />
                                     ) : (
-                                        <Bell size={22} color="#0F172A" strokeWidth={2.5} />
+                                        <User size={20} color="#FFFFFF" strokeWidth={2.2} />
                                     )}
-                                </MotiView>
-                                {notificationUnread > 0 ? (
-                                    <View className="absolute right-1 top-1 min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 py-0.5">
-                                        <Text className="text-[10px] font-black text-white">
-                                            {notificationUnread > 99 ? '99+' : notificationUnread}
-                                        </Text>
+                                </TouchableOpacity>
+                                <View className="min-w-0 flex-1">
+                                    <View className="mb-1 flex-row items-center">
+                                        <View className="mr-2 h-1 w-6 rounded-full bg-[#38BDF8]" />
+                                        <Text className="text-[9px] font-bold uppercase tracking-widest text-slate-300">{headerDate}</Text>
                                     </View>
-                                ) : null}
-                            </TouchableOpacity>
+                                    <Text className="text-xl font-black tracking-tight text-white" numberOfLines={1}>
+                                        Welcome, {user?.name?.split(' ')[0] || 'there'}
+                                    </Text>
+                                    <Text className="mt-0.5 text-[11px] font-medium text-slate-300">Here&apos;s what&apos;s happening today</Text>
+                                </View>
+                            </View>
+                            <MotiView
+                                animate={
+                                    notificationUnread > 0
+                                        ? { scale: [1, 1.08, 1, 1.06, 1, 1] }
+                                        : { scale: 1 }
+                                }
+                                transition={
+                                    notificationUnread > 0
+                                        ? { type: 'timing', duration: 1250, loop: true }
+                                        : { type: 'timing', duration: 180 }
+                                }
+                            >
+                                <TouchableOpacity
+                                    onPress={() => router.push('/notifications')}
+                                    className="relative h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10"
+                                    accessibilityLabel="Open notifications"
+                                >
+                                    <MotiView
+                                        animate={
+                                            notificationUnread > 0
+                                                ? { rotate: ['0deg', '8deg', '-8deg', '7deg', '-7deg', '6deg', '-6deg', '0deg'] }
+                                                : { rotate: '0deg' }
+                                        }
+                                        transition={
+                                            notificationUnread > 0
+                                                ? { type: 'timing', duration: 260, loop: true }
+                                                : { type: 'timing', duration: 180 }
+                                        }
+                                    >
+                                        {notificationUnread > 0 ? (
+                                            <BellRing size={19} color="#FFFFFF" strokeWidth={2.3} />
+                                        ) : (
+                                            <Bell size={19} color="#FFFFFF" strokeWidth={2.3} />
+                                        )}
+                                    </MotiView>
+                                    {notificationUnread > 0 ? (
+                                        <View className="absolute -right-0.5 -top-0.5 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 py-0.5">
+                                            <Text className="text-[9px] font-black text-white">
+                                                {notificationUnread > 99 ? '99+' : notificationUnread}
+                                            </Text>
+                                        </View>
+                                    ) : null}
+                                </TouchableOpacity>
+                            </MotiView>
                         </MotiView>
-                    </MotiView>
+                    </SafeAreaView>
+                </View>
 
+                <View className="-mt-6 px-4">
                     {todayBirthdayItems.length > 0 ? <TodayBirthdayBanner items={todayBirthdayItems} /> : null}
 
                     {(isTodayHoliday || isTodayWeekOff) ? (
@@ -505,97 +518,94 @@ export default function DashboardScreen() {
                     ) : null}
 
                     {showGlobalAttendanceCard && (
-                        <MotiView from={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="mb-8 overflow-hidden rounded-3xl">
-                            <LinearGradient
-                                colors={['#059669', '#10B981']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 1 }}
-                                className="p-5"
-                            >
-                                <View className="mb-4 flex-row flex-wrap items-center justify-between gap-3">
-                                    <View className="flex-row items-center gap-3">
-                                        <View className="h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15">
-                                            <Clock size={26} color="white" strokeWidth={2.5} />
-                                        </View>
-                                        <View>
-                                            <Text className="text-[10px] font-bold uppercase tracking-widest text-white/70">Your work status</Text>
-                                            <Text className="text-lg font-black text-white">{workStatusHeadline(attendanceRow)}</Text>
-                                        </View>
+                        <MotiView
+                            from={{ opacity: 0, scale: 0.98 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="mb-3 rounded-3xl border border-slate-100 bg-white p-3.5 shadow-sm"
+                        >
+                            <View className="mb-2.5 flex-row items-center justify-between gap-2">
+                                <View className="flex-row items-center gap-2.5">
+                                    <View className="h-10 w-10 items-center justify-center rounded-full bg-[#1D63ED]">
+                                        <Clock size={20} color="#FFFFFF" strokeWidth={2.4} />
                                     </View>
-                                    <View
-                                        className={`rounded-2xl px-4 py-2 ${
-                                            isPresentRow(attendanceRow) ? 'bg-white' : 'border border-white/25 bg-white/10'
-                                        }`}
-                                    >
-                                        <Text
-                                            className={`text-[10px] font-black uppercase tracking-widest ${
-                                                isPresentRow(attendanceRow) ? 'text-emerald-700' : 'text-white'
-                                            }`}
-                                        >
-                                            {statusDisplay(attendanceRow)}
-                                        </Text>
+                                    <View>
+                                        <Text className="text-[9px] font-bold uppercase tracking-widest text-slate-400">Your work status</Text>
+                                        <Text className="text-base font-black text-[#0A2144]">{workStatusHeadline(attendanceRow)}</Text>
                                     </View>
                                 </View>
+                                <View
+                                    className={`rounded-full px-3 py-1 ${
+                                        isPresentRow(attendanceRow) ? 'bg-[#EFF6FF]' : 'border border-slate-200 bg-slate-50'
+                                    }`}
+                                >
+                                    <Text
+                                        className={`text-[9px] font-black uppercase tracking-wider ${
+                                            isPresentRow(attendanceRow) ? 'text-[#1D63ED]' : 'text-slate-600'
+                                        }`}
+                                    >
+                                        {statusDisplay(attendanceRow)}
+                                    </Text>
+                                </View>
+                            </View>
 
-                                {nonWorking ? (
-                                    <View className="rounded-2xl border border-white/15 bg-black/10 px-4 py-4">
-                                        <Text className="text-center text-sm font-bold text-white">
-                                            {(attendanceRow?.status || '').toUpperCase() === 'HOLIDAY'
-                                                ? 'Company holiday — no regular attendance is expected today (same rules as workspace calendar).'
-                                                : 'Weekly off — no regular shift attendance expected today.'}
-                                        </Text>
-                                    </View>
-                                ) : (
-                                    <>
-                                        <View className="flex-row flex-wrap gap-2">
-                                            <View className="min-w-[44%] flex-1 rounded-2xl border border-white/15 bg-black/10 px-4 py-3">
-                                                <Text className="text-[9px] font-bold uppercase text-white/60">In time</Text>
-                                                <Text className="font-mono text-base font-black text-white">
-                                                    {pickInTime(attendanceRow) ? formatTimeIST(pickInTime(attendanceRow)!) : '--:--'}
-                                                </Text>
-                                            </View>
-                                            <View className="min-w-[44%] flex-1 rounded-2xl border border-white/15 bg-black/10 px-4 py-3">
-                                                <Text className="text-[9px] font-bold uppercase text-white/60">Expected out</Text>
-                                                <Text className="font-mono text-base font-black text-white">
-                                                    {expectedOutDisplay(attendanceRow)}
-                                                </Text>
-                                            </View>
+                            {nonWorking ? (
+                                <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                                    <Text className="text-center text-xs font-bold text-[#0A2144]">
+                                        {(attendanceRow?.status || '').toUpperCase() === 'HOLIDAY'
+                                            ? 'Company holiday — no regular attendance is expected today.'
+                                            : 'Weekly off — no regular shift attendance expected today.'}
+                                    </Text>
+                                </View>
+                            ) : (
+                                <>
+                                    <View className="flex-row gap-2">
+                                        <View className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+                                            <Text className="text-[8px] font-bold uppercase tracking-wider text-slate-400">In time</Text>
+                                            <Text className="mt-0.5 font-mono text-sm font-black text-[#0A2144]">
+                                                {pickInTime(attendanceRow) ? formatTimeIST(pickInTime(attendanceRow)!) : '--:--'}
+                                            </Text>
                                         </View>
+                                        <View className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+                                            <Text className="text-[8px] font-bold uppercase tracking-wider text-slate-400">Expected out</Text>
+                                            <Text className="mt-0.5 font-mono text-sm font-black text-[#0A2144]">
+                                                {expectedOutDisplay(attendanceRow)}
+                                            </Text>
+                                        </View>
+                                    </View>
 
-                                        {attendanceRow?.shifts && attendanceRow.shifts.length > 0 ? (
-                                            <View className="mt-3 rounded-2xl border border-white/10 bg-black/10 p-3">
-                                                {attendanceRow.shifts.map((shift, idx) => (
-                                                    <View key={idx} className={idx > 0 ? 'mt-3 border-t border-white/10 pt-3' : ''}>
-                                                        <Text className="text-[9px] font-semibold uppercase text-emerald-100">Shift</Text>
-                                                        <Text className="text-xs font-bold text-white">
-                                                            {shift.shiftName ||
-                                                                (typeof shift.shiftId === 'object' && shift.shiftId && 'name' in shift.shiftId
-                                                                    ? String((shift.shiftId as { name?: string }).name)
-                                                                    : 'General')}
-                                                        </Text>
-                                                        <View className="mt-2 flex-row justify-between">
-                                                            <Text className="text-xs text-white/90">{formatTimeIST(shift.inTime)}</Text>
-                                                            <Text className="text-xs text-white/90">{formatTimeIST(shift.outTime)}</Text>
-                                                        </View>
+                                    {attendanceRow?.shifts && attendanceRow.shifts.length > 0 ? (
+                                        <View className="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+                                            {attendanceRow.shifts.map((shift, idx) => (
+                                                <View key={idx} className={idx > 0 ? 'mt-2 border-t border-slate-200 pt-2' : ''}>
+                                                    <Text className="text-[8px] font-bold uppercase tracking-wider text-slate-400">Shift</Text>
+                                                    <Text className="text-xs font-extrabold text-[#0A2144]">
+                                                        {shift.shiftName ||
+                                                            (typeof shift.shiftId === 'object' && shift.shiftId && 'name' in shift.shiftId
+                                                                ? String((shift.shiftId as { name?: string }).name)
+                                                                : 'General')}
+                                                    </Text>
+                                                    <View className="mt-1 flex-row justify-between">
+                                                        <Text className="text-[11px] font-medium text-slate-600">{formatTimeIST(shift.inTime)}</Text>
+                                                        <Text className="text-[11px] font-medium text-slate-600">{formatTimeIST(shift.outTime)}</Text>
                                                     </View>
-                                                ))}
-                                            </View>
-                                        ) : attendanceRow?.inTime || attendanceRow?.outTime ? (
-                                            <View className="mt-3 rounded-2xl border border-white/10 bg-black/10 p-3">
-                                                <Text className="text-center text-xs text-white/90">
-                                                    {formatTimeIST(attendanceRow.inTime)} → {formatTimeIST(attendanceRow.outTime)}
-                                                </Text>
-                                            </View>
-                                        ) : (
-                                            <View className="mt-3 rounded-2xl border border-white/10 bg-black/10 p-3">
-                                                <Text className="text-center text-xs text-white/80">
-                                                    No check-in yet — waiting for attendance log
-                                                </Text>
-                                            </View>
-                                        )}
-                                    </>
-                                )}
-                            </LinearGradient>
+                                                </View>
+                                            ))}
+                                        </View>
+                                    ) : attendanceRow?.inTime || attendanceRow?.outTime ? (
+                                        <View className="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+                                            <Text className="text-center text-xs font-medium text-slate-600">
+                                                {formatTimeIST(attendanceRow.inTime)} → {formatTimeIST(attendanceRow.outTime)}
+                                            </Text>
+                                        </View>
+                                    ) : (
+                                        <View className="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+                                            <Text className="text-center text-[11px] font-medium text-slate-500">
+                                                No check-in yet — waiting for attendance log
+                                            </Text>
+                                        </View>
+                                    )}
+                                </>
+                            )}
                         </MotiView>
                     )}
 
@@ -607,8 +617,8 @@ export default function DashboardScreen() {
                                 value={stats.totalEmployees ?? 0}
                                 description="Active employees (scope)"
                                 icon={Users}
-                                iconColor="#059669"
-                                iconBg="#ECFDF5"
+                                iconColor="#099480"
+                                iconBg="#E6FAF7"
                             />
                             <DashboardMetricCard
                                 title="Pending approvals"
@@ -623,16 +633,16 @@ export default function DashboardScreen() {
                                 value={stats.approvedLeaves ?? 0}
                                 description="Finalized records"
                                 icon={CheckCircle2}
-                                iconColor="#059669"
-                                iconBg="#ECFDF5"
+                                iconColor="#099480"
+                                iconBg="#E6FAF7"
                             />
                             <DashboardMetricCard
                                 title="Active today"
                                 value={stats.todayPresent ?? 0}
                                 description="Present count"
                                 icon={Calendar}
-                                iconColor="#059669"
-                                iconBg="#D1FAE5"
+                                iconColor="#099480"
+                                iconBg="#CCFBF1"
                             />
                         </View>
                     ) : userRole === 'hod' || userRole === 'manager' ? (
@@ -642,16 +652,16 @@ export default function DashboardScreen() {
                                 value={stats.totalEmployees ?? 0}
                                 description="Total members"
                                 icon={Users}
-                                iconColor="#059669"
-                                iconBg="#ECFDF5"
+                                iconColor="#099480"
+                                iconBg="#E6FAF7"
                             />
                             <DashboardMetricCard
                                 title="Team present"
                                 value={stats.todayPresent ?? 0}
                                 description="Today"
                                 icon={Calendar}
-                                iconColor="#047857"
-                                iconBg="#D1FAE5"
+                                iconColor="#0A2144"
+                                iconBg="#CCFBF1"
                             />
                             <DashboardMetricCard
                                 title="Pending team"
@@ -666,19 +676,19 @@ export default function DashboardScreen() {
                                 value={`${stats.efficiencyScore ?? 0}%`}
                                 description="Department avg"
                                 icon={CheckCircle2}
-                                iconColor="#059669"
-                                iconBg="#ECFDF5"
+                                iconColor="#099480"
+                                iconBg="#E6FAF7"
                             />
                         </View>
                     ) : (
-                        <View className="mb-6 flex-row flex-wrap justify-between">
+                        <View className="mb-3 flex-row flex-wrap justify-between">
                             <DashboardMetricCard
                                 title="Leave balance"
                                 value={stats.leaveBalance ?? 0}
                                 description="Available days"
                                 icon={Calendar}
-                                iconColor="#059669"
-                                iconBg="#ECFDF5"
+                                iconColor="#1D63ED"
+                                iconBg="#EFF6FF"
                             />
                             <DashboardMetricCard
                                 title="Comp. off (CCL)"
@@ -693,28 +703,16 @@ export default function DashboardScreen() {
                                 value={stats.myPendingLeaves ?? 0}
                                 description="Awaiting approval"
                                 icon={Clock}
-                                iconColor="#D97706"
-                                iconBg="#FFFBEB"
+                                iconColor="#7C3AED"
+                                iconBg="#F3E8FF"
                             />
                             <DashboardMetricCard
                                 title="Monthly presence"
                                 value={stats.todayPresent ?? 0}
                                 description="Present days (period)"
                                 icon={CheckCircle2}
-                                iconColor="#059669"
-                                iconBg="#ECFDF5"
-                            />
-                            <DashboardMetricCard
-                                title="Holidays ahead"
-                                value={nextHolName || holCount || '—'}
-                                description={
-                                    nextHolDate
-                                        ? `Next: ${formatShortDateIST(nextHolDate)} · ${holCount} in next 120d`
-                                        : 'Calendar for your division / group'
-                                }
-                                icon={Star}
-                                iconColor="#CA8A04"
-                                iconBg="#FEF9C3"
+                                iconColor="#0DB8A0"
+                                iconBg="#E6FAF7"
                             />
                         </View>
                     )}
@@ -729,8 +727,8 @@ export default function DashboardScreen() {
                     ) : null}
 
                     <View className="mb-3 flex-row items-center gap-2">
-                        <LayoutDashboard size={20} color="#059669" strokeWidth={2.5} />
-                        <Text className="text-base font-black text-neutral-900">My portal</Text>
+                        <LayoutDashboard size={20} color="#0A2144" strokeWidth={2.5} />
+                        <Text className="text-base font-black text-[#0A2144]">My portal</Text>
                     </View>
                     <View className="mb-24 rounded-3xl border border-neutral-100 bg-white/80 p-4">
                         {showComplaintsQuick ? (
@@ -748,8 +746,8 @@ export default function DashboardScreen() {
                                 label="Apply absence"
                                 desc="Leave or OD request"
                                 icon={Calendar}
-                                color="#059669"
-                                bg="#ECFDF5"
+                                color="#1D63ED"
+                                bg="#EFF6FF"
                                 onPress={() => router.push('/(tabs)/leaves')}
                             />
                         ) : null}
@@ -768,8 +766,8 @@ export default function DashboardScreen() {
                                 label="Time card"
                                 desc="Review daily logs (same as web)"
                                 icon={Clock}
-                                color="#047857"
-                                bg="#D1FAE5"
+                                color="#0A2144"
+                                bg="#DBEAFE"
                                 onPress={() => router.push('/(tabs)/attendance')}
                             />
                         ) : null}
@@ -778,8 +776,8 @@ export default function DashboardScreen() {
                                 label="Workspace focus"
                                 desc="HRMS web for full directory & payroll"
                                 icon={Building2}
-                                color="#0D9488"
-                                bg="#CCFBF1"
+                                color="#1D63ED"
+                                bg="#EFF6FF"
                                 onPress={() => router.push('/(tabs)/profile')}
                             />
                         ) : null}
@@ -788,8 +786,8 @@ export default function DashboardScreen() {
                                 label="Loans & advances"
                                 desc="Apply and track finance requests"
                                 icon={Banknote}
-                                color="#0F766E"
-                                bg="#CCFBF1"
+                                color="#0A2144"
+                                bg="#DBEAFE"
                                 onPress={() => router.push('/(tabs)/loans')}
                             />
                         ) : null}
@@ -798,8 +796,8 @@ export default function DashboardScreen() {
                                 label="My payslips"
                                 desc="View released salary slips (same as web)"
                                 icon={Receipt}
-                                color="#047857"
-                                bg="#D1FAE5"
+                                color="#1D63ED"
+                                bg="#EFF6FF"
                                 onPress={() => router.push('/(tabs)/payslips')}
                             />
                         ) : null}
@@ -823,33 +821,8 @@ export default function DashboardScreen() {
                             />
                         )}
                     </View>
-                </ScrollView>
-            </SafeAreaView>
-
-            <TouchableOpacity
-                activeOpacity={0.88}
-                disabled={ticketLoading}
-                onPress={openTicketPortal}
-                accessibilityRole="button"
-                accessibilityLabel="Raise a ticket for any queries"
-                className="absolute bottom-32 right-5 flex-row items-end"
-            >
-                <View className="mr-2 max-w-[190px] rounded-2xl border border-teal-100 bg-white px-3 py-2 shadow-sm">
-                    <Text className="text-[12px] font-black text-neutral-900">Have any queries?</Text>
-                    <Text className="mt-0.5 text-[10px] font-medium text-neutral-500">
-                        Tap here to raise a ticket.
-                    </Text>
                 </View>
-                <View className="h-14 w-14 items-center justify-center rounded-full border-[3px] border-teal-500 bg-emerald-50 shadow-sm">
-                    <View className="h-10 w-10 items-center justify-center rounded-full bg-emerald-600">
-                        {ticketLoading ? (
-                            <ActivityIndicator size="small" color="#FFFFFF" />
-                        ) : (
-                            <LifeBuoy size={22} color="#FFFFFF" strokeWidth={2.5} />
-                        )}
-                    </View>
-                </View>
-            </TouchableOpacity>
+            </ScrollView>
         </View>
     );
 }
